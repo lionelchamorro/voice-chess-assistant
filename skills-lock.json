@@ -25,6 +25,12 @@
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
       "computedHash": "0349eee265e7005e667b4543de849672106c46d545e998f37d3319300bb07751"
     },
+    "using-orq-lite": {
+      "source": "collectiveai-team/orquesta-lite",
+      "sourceType": "github",
+      "skillPath": "skills/using-orq-lite/SKILL.md",
+      "computedHash": "674b694a47619bcc34087b3f46c6b302bccc1ba617830501925e573c9be3d341"
+    },
     "wayfinder": {
       "source": "mattpocock/skills",
       "sourceType": "github",
