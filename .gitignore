@@ -35,3 +35,8 @@ test-results/
 !.env.schema
 
 *.log
+.orquestalite/
+team.json
+*.pyc
+*.pyo
+.mypy_cache/
