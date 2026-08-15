@@ -11,7 +11,16 @@ export default defineConfig({
   testDir: "./specs",
   fullyParallel: true,
   forbidOnly: isCI,
-  retries: isCI ? 2 : 0,
+  retries: isCI ? 2 : 1,
+  // A cold checkout runs both specs in parallel against four just-started
+  // servers, and pays for Vite's first transform and the server's first import
+  // of the voice stack at the same time. The default 5s/30s budgets are sized
+  // for a warm machine and the session is still "connecting" when they expire.
+  // This suite is the orq-lite test gate and agent worktrees always start cold,
+  // so a cold-start timeout here would reach every downstream role as a
+  // regression that is not there.
+  expect: { timeout: 30_000 },
+  timeout: 120_000,
   ...(isCI ? { workers: 1 } : {}),
   reporter: [["html", { open: "never" }], ["list"]],
   use: {
