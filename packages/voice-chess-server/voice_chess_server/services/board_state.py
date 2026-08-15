@@ -70,6 +70,7 @@ def _extract_recorded_variations(game: chess.pgn.Game) -> list[RecordedVariation
         ply += 1
     return variations
 
+
 PIECE_NAME_BY_TYPE = {
     chess.PAWN: "pawn",
     chess.KNIGHT: "knight",

@@ -6,7 +6,6 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 ProtocolVersion = Literal["1.0.0"]
 Color = Literal["white", "black"]
 BoardViewMode = Literal["live", "review"]

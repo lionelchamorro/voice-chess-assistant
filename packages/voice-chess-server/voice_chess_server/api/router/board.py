@@ -1,7 +1,7 @@
 """Board WebSocket routes."""
 
-from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 import structlog
+from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 
 from voice_chess_server.api.dependencies import get_session_manager
 from voice_chess_server.services.session_manager import SessionManager

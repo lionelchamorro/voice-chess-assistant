@@ -55,6 +55,14 @@ PACED_TOOL_NAMES: frozenset[str] = frozenset(
 )
 
 
+def _last_move_san(result: dict[str, Any]) -> str:
+    """SAN of the move a board tool just played, or a neutral stand-in."""
+
+    board = result.get("board") or {}
+    last_move = board.get("lastMove") or {}
+    return last_move.get("san", "the position")
+
+
 def classify_centipawn_loss(centipawn_loss: int | None) -> str:
     """Map centipawn loss to the verdict vocabulary a coach would use."""
 
@@ -642,7 +650,10 @@ class BotOrchestrator:
                         "to_square": {"type": "string", "description": "To square like e4."},
                         "san": {
                             "type": "string",
-                            "description": "The move in standard algebraic notation, like Nf3 or O-O. Alternative to coordinates.",
+                            "description": (
+                                "The move in standard algebraic notation, like Nf3 or O-O. "
+                                "Alternative to coordinates."
+                            ),
                         },
                         "promotion": {
                             "type": "string",
@@ -797,7 +808,10 @@ class BotOrchestrator:
                         "to_square": {"type": "string", "description": "To square like e4."},
                         "san": {
                             "type": "string",
-                            "description": "The move in standard algebraic notation, like Nf3. Alternative to coordinates.",
+                            "description": (
+                                "The move in standard algebraic notation, like Nf3. "
+                                "Alternative to coordinates."
+                            ),
                         },
                         "promotion": {
                             "type": "string",
@@ -888,9 +902,7 @@ class BotOrchestrator:
                     review_flow["stalls"] = 0
                     review_flow["last_ply"] = current_ply
                 if review_flow["stalls"] >= self._settings.review_autocontinue_max_stalls:
-                    log.info(
-                        "review_autocontinue_gave_up", session_id=session_id, ply=current_ply
-                    )
+                    log.info("review_autocontinue_gave_up", session_id=session_id, ply=current_ply)
                     return
                 review_flow["stalls"] += 1
                 log.info(
@@ -972,9 +984,7 @@ class BotOrchestrator:
                     choreography.on_playout_start()
                 elif isinstance(frame, BotStoppedSpeakingFrame):
                     for cue in choreography.drain():
-                        firing = sync_telemetry.record_drain_firing(
-                            cue, choreography.spoken_chars
-                        )
+                        firing = sync_telemetry.record_drain_firing(cue, choreography.spoken_chars)
                         log.info(
                             "narration_cue_fired",
                             session_id=session_id,
@@ -987,9 +997,7 @@ class BotOrchestrator:
                         await orchestrator.execute_narrated_action(session_id, cue.spec)
                     summary = sync_telemetry.turn_summary()
                     if summary:
-                        log.info(
-                            "narration_sync_summary", session_id=session_id, **summary
-                        )
+                        log.info("narration_sync_summary", session_id=session_id, **summary)
                     _schedule_review_autocontinue()
                 elif isinstance(frame, InterruptionFrame):
                     choreography.clear()
@@ -1098,6 +1106,9 @@ class BotOrchestrator:
         )
 
         initial_turn_started = False
+        # Held so the event loop keeps a strong reference: a bare create_task
+        # can be garbage-collected mid-flight, silently dropping the greeting.
+        background_tasks: set[asyncio.Task[None]] = set()
 
         async def start_initial_turn(trigger: str) -> None:
             nonlocal initial_turn_started
@@ -1124,7 +1135,9 @@ class BotOrchestrator:
         @transport.event_handler("on_client_connected")
         async def on_client_connected(transport, client) -> None:
             log.info("voice_client_connected", session_id=session_id)
-            asyncio.create_task(start_initial_turn("transport_client_connected"))
+            initial_turn = asyncio.create_task(start_initial_turn("transport_client_connected"))
+            background_tasks.add(initial_turn)
+            initial_turn.add_done_callback(background_tasks.discard)
 
         @transport.event_handler("on_client_disconnected")
         async def on_client_disconnected(transport, client) -> None:
@@ -1401,9 +1414,7 @@ class BotOrchestrator:
             "show_next_move",
             started_summary="Advancing the reviewed game by one move.",
             action=action,
-            completed_summary=lambda _args, result: (
-                f"Showed {((result.get('board') or {}).get('lastMove') or {}).get('san', 'the position')}."
-            ),
+            completed_summary=lambda _args, result: f"Showed {_last_move_san(result)}.",
             pace_with_speech=True,
         )
 
@@ -1642,7 +1653,8 @@ class BotOrchestrator:
             completed_summary=lambda _args, result: (
                 f"{result['move']}: {result['verdict']}"
                 + (
-                    f" (pierde {result['centipawnLoss']} centipeones; mejor era {result['bestMoveSan']})"
+                    f" (pierde {result['centipawnLoss']} centipeones;"
+                    f" mejor era {result['bestMoveSan']})"
                     if result.get("centipawnLoss") and result.get("bestMoveSan")
                     else ""
                 )
@@ -1840,18 +1852,18 @@ class BotOrchestrator:
             from pipecat.pipeline.pipeline import Pipeline
             from pipecat.pipeline.runner import PipelineRunner
             from pipecat.pipeline.task import PipelineParams, PipelineTask
-            from pipecat.processors.frame_processor import FrameProcessor
-            from pipecat.transcriptions.language import Language
             from pipecat.processors.aggregators.llm_context import LLMContext
             from pipecat.processors.aggregators.llm_response_universal import (
                 LLMContextAggregatorPair,
                 LLMUserAggregatorParams,
             )
+            from pipecat.processors.frame_processor import FrameProcessor
             from pipecat.processors.transcript_processor import TranscriptProcessor
             from pipecat.services.cartesia.tts import CartesiaTTSService
             from pipecat.services.deepgram.stt import DeepgramSTTService
             from pipecat.services.elevenlabs.tts import ElevenLabsTTSService
             from pipecat.services.openai.llm import OpenAILLMService
+            from pipecat.transcriptions.language import Language
             from pipecat.turns.user_stop import TurnAnalyzerUserTurnStopStrategy
             from pipecat.turns.user_turn_strategies import UserTurnStrategies
         except ImportError as exc:

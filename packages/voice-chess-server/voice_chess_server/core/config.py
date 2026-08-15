@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     log_level: Literal["debug", "info", "warning", "error"] = "info"
     log_file: str | None = None
 
-    host: str = "0.0.0.0"
+    host: str = "0.0.0.0"  # noqa: S104 - the server is meant to be reachable from the LAN/container host
     port: int = 7860
 
     transport: Literal["smallwebrtc"] = "smallwebrtc"

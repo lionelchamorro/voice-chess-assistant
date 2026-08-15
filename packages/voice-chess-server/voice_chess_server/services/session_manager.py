@@ -108,7 +108,7 @@ class SessionManager:
             return
         try:
             await self._board_event_hook(session_id, kind, payload)
-        except Exception:  # noqa: BLE001 - a hook failure must not break the board flow
+        except Exception:
             log.exception("board_event_hook_failed", session_id=session_id, kind=kind)
 
     async def connect(self, session_id: str, websocket: WebSocket) -> None:
@@ -267,7 +267,7 @@ class SessionManager:
                 if prompt and self._text_prompt_hook is not None:
                     try:
                         delivered = await self._text_prompt_hook(session_id, prompt)
-                    except Exception:  # noqa: BLE001 - fall back to the simulator
+                    except Exception:
                         log.exception("text_prompt_hook_failed", session_id=session_id)
                         delivered = False
                     if delivered:

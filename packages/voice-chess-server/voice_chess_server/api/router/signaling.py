@@ -1,7 +1,7 @@
 """HTTP signaling routes."""
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 import structlog
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
 from voice_chess_server.api.dependencies import get_bot_orchestrator, get_signaling_service
 from voice_chess_server.schemas.signaling import OfferRequest, OfferResponse, VoiceStatusResponse

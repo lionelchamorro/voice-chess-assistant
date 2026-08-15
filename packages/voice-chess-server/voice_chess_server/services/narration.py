@@ -140,7 +140,7 @@ class CueFiring:
     """How one action cue fired relative to the speech playout.
 
     ``chars_late`` is measured in clean-text characters of speech:
-    ``spoken_chars − anchor`` at the moment the action dispatched. A firing is
+    ``spoken_chars - anchor`` at the moment the action dispatched. A firing is
     ``on_time`` when its anchor sits inside the word that triggered it
     (``0 < chars_late ≤ len(word) + 1``). Larger values mean the board acted
     after the word was already spoken; a negative value (only possible via

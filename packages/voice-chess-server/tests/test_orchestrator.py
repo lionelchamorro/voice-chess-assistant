@@ -72,7 +72,7 @@ async def test_tool_handler_surfaces_board_command_error_without_hanging() -> No
 
 
 async def test_tool_handler_surfaces_missing_arguments_without_raising() -> None:
-    orchestrator, session_manager = _make_orchestrator()
+    orchestrator, _session_manager = _make_orchestrator()
 
     async def action(arguments: dict) -> dict:
         return {"value": arguments["required_key"]}
