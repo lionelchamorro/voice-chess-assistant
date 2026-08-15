@@ -100,7 +100,10 @@ Design notes: `docs/speech-action-sync.md`.
   at boundaries (providers, engine, transport), never at internals.
 - `packages/voice-chess-react` — vitest.
 - `tests/e2e` — Playwright. The config starts the real example server and Vite
-  for both demos (ports 7860/5173 for demo 1, 9003/9002 for demo 2).
+  for both demos (ports 7860/5173 for demo 1, 9003/9002 for demo 2). The first
+  run on a cold checkout is slow (~45s for a spec) and `demo2-study` may lose
+  its first attempt and pass on retry; that is cold-start contention, not a
+  regression. A failure that reproduces on a warm run is real.
 - A behaviour worth claiming in a review is worth a test. "I ran it manually"
   is not evidence; a failing-then-passing test is.
 
