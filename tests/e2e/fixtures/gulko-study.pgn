@@ -257,5 +257,3 @@
 [Annotator "https://lichess.org/@/cronopio78"]
 
 1. d4 Nf6 2. c4 c5 3. d5 g6 4. Nc3 Bg7 5. e4 O-O 6. Nge2 e6 7. Ng3 exd5 8. cxd5 d6 9. Be2 { [%cal Gg1e2,Ge2g3] } 9... a6 10. a4 Nbd7 11. O-O { [%csl Gh4][%cal Gh7h4] } 11... Qc7 12. Be3 Re8 13. f3 Rb8 14. Qd2 { [%cal Gc5c4,Gb7b5] } 14... Qa5 (14... c4) 15. Qc2 Ne5 16. h3 Qb4 17. Na2 Qa5 { [%csl Ga5] } 18. b4 { [%csl Gf2][%cal Gg3h1,Gh1f2] } 18... cxb4 19. Rab1 Bd7 20. Rxb4 b5 21. Qb1 h5 22. Rd1 Qc7 23. axb5 axb5 24. Bxb5 Bxb5 25. Rxb5 Rxb5 26. Qxb5 Rb8 27. Qa4 h4 { [%csl Gf1][%cal Gg3f1] } 28. Ne2 (28. Nh1 { [%csl Gf2][%cal Gh1f2] }) 28... Rb2 29. Rc1 Qb8 30. Nac3 Nh5 31. Rc2 Ng3 32. Ba7 Qb7 33. Bd4 Kh7 34. Rxb2 Qxb2 35. Qd1 Nxf3+ 36. gxf3 Bxd4+ { [%cal Gd1d4,Gb2e2] } 37. Nxd4 (37. Qxd4 Qxe2) 37... Qxc3 38. Kf2 Qb2+ { 0-1 White resigns. } 39. Ke1 (39. Ne2 Qb6+ { [%csl Gd4][%cal Gd1d4] } (39... g5 40. Qd3 { [%csl Gd4][%cal Gd3d4] } 40... Nxe2 (40... Kg7 41. Qd4+) (40... Kh6 41. Qc4 Qd2 42. Qa6 f6 (42... Kg7 43. Qb5 Kf6 44. Qa6 Qxe2+ 45. Qxe2 Nxe2 46. Kxe2 Ke5 47. Ke3 f5 48. exf5 Kxf5 { [%cal Gf5f4] }) 43. Qb5) 41. Qxe2 Qxe2+ 42. Kxe2 Kg6 { [%cal Gg6f6,Gf6e5,Ge2e3] })) 39... Qg2 0-1
-
-

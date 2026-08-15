@@ -14,9 +14,34 @@ voice-chess-server = { workspace = true }
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+# Reference snippets shipped by the scaffolding house standards, not project code.
+extend-exclude = [".agents"]
+
+[tool.ruff.format]
+quote-style = "double"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "S", "B", "A", "C4", "PTH", "RUF"]
+task-tags = ["TODO", "FIXME", "XXX", "MARK"]
+
+# FastAPI's `Depends`/`Query`/... in argument defaults are the framework's
+# declared idiom, not the mutable-default bug B008 exists to catch.
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Path",
+    "fastapi.Body",
+    "fastapi.Header",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert; they are not application code binding a socket or shipping a package.
+"**/tests/**" = ["S101", "INP001"]
+# The pipecat imports are deferred into the pipeline builders so the module stays
+# importable without the voice extra. They bind classes, not variables, so N806's
+# lowercase rule does not apply.
+"**/services/orchestrator.py" = ["N806"]
 
 [tool.pyright]
 pythonVersion = "3.12"
@@ -27,8 +52,24 @@ exclude = [
     "**/__pycache__",
 ]
 
+[tool.pyrefly]
+project-excludes = [
+    "**/node_modules",
+    "**/__pycache__",
+    "**/venv/**/*",
+    "**/.venv/**/*",
+    "**/.uv_cache/**/*",
+]
+use-ignore-files = false
+disable-project-excludes-heuristics = true
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = [
     "packages/voice-chess-server/tests",
+]
+markers = [
+    "unit: fast isolated tests, no external deps",
+    "integration: tests requiring external services or multi-component interaction",
+    "e2e: end-to-end smoke tests",
 ]
