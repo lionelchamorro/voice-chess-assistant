@@ -3,6 +3,7 @@ from voice_chess_server.services.narration import (
     ActionCue,
     ChoreographyState,
     StreamMarkerParser,
+    SyncTelemetry,
     move_arguments,
     parse_action_spec,
 )
@@ -467,3 +468,94 @@ def test_normalize_san_handles_checks_and_castling() -> None:
     assert normalize_san("Bxg2#") == "Bxg2"
     assert normalize_san("0-0") == "O-O"
     assert normalize_san(" Nf3! ") == "Nf3"
+
+
+def test_parse_action_spec_normalizes_varback_aliases() -> None:
+    for spelling in ("varback", "undo_variation_move", "var_back", "back_variation", "varprev"):
+        action = parse_action_spec(spelling)
+        assert action is not None
+        assert action.verb == "varback", spelling
+
+
+async def test_execute_narrated_action_varback_steps_inside_the_sideline() -> None:
+    settings = Settings(deepgram_api_key="x", openai_api_key="x", elevenlabs_api_key="x")
+    session_manager = SessionManager()
+    orchestrator = BotOrchestrator(settings=settings, session_manager=session_manager)
+
+    await session_manager.agent_load_pgn("s1", pgn="1. e4 c5 2. Nf3 d6", start_ply=2)
+    await orchestrator.execute_narrated_action("s1", "var Nc3")
+    await orchestrator.execute_narrated_action("s1", "var Nc6")
+    snapshot = session_manager.get_board_state("s1")
+    assert snapshot.variation == ["Nc3", "Nc6"]
+
+    await orchestrator.execute_narrated_action("s1", "varback")
+    snapshot = session_manager.get_board_state("s1")
+    assert snapshot.variation == ["Nc3"]
+    assert snapshot.view_mode == "review"
+
+    # Retake the line with a different continuation, then close it.
+    await orchestrator.execute_narrated_action("s1", "var g6")
+    snapshot = session_manager.get_board_state("s1")
+    assert snapshot.variation == ["Nc3", "g6"]
+
+    await orchestrator.execute_narrated_action("s1", "endvar")
+    snapshot = session_manager.get_board_state("s1")
+    assert snapshot.variation == []
+    assert snapshot.review_ply == 2
+
+
+async def test_execute_narrated_action_varback_without_sideline_is_traced_as_rejected() -> None:
+    settings = Settings(deepgram_api_key="x", openai_api_key="x", elevenlabs_api_key="x")
+    session_manager = SessionManager()
+    orchestrator = BotOrchestrator(settings=settings, session_manager=session_manager)
+
+    await session_manager.agent_load_pgn("s1", pgn="1. e4 c5", start_ply=1)
+    await orchestrator.execute_narrated_action("s1", "varback")
+
+    traces = session_manager._tool_calls["s1"]
+    assert traces[-1].tool_name == "narrate:varback"
+    assert "Rejected" in traces[-1].summary
+
+
+def test_choreography_exposes_spoken_chars() -> None:
+    state = ChoreographyState()
+    state.on_generation_start()
+    state.on_playout_start()
+    assert state.spoken_chars == 0
+    state.on_word_spoken("hola")
+    assert state.spoken_chars == 5  # word + separator
+
+
+def test_sync_telemetry_classifies_on_time_late_and_drained_firings() -> None:
+    telemetry = SyncTelemetry()
+
+    # Anchor inside the word that fired it: on time.
+    on_time = telemetry.record_word_firing(
+        ActionCue(anchor=10, spec="move e4"), word="casa", spoken_chars=13
+    )
+    assert on_time.chars_late == 3
+    assert on_time.on_time is True
+
+    # Anchor many characters behind the word that fired it: late.
+    late = telemetry.record_word_firing(
+        ActionCue(anchor=2, spec="next Nf3"), word="casa", spoken_chars=40
+    )
+    assert late.chars_late == 38
+    assert late.on_time is False
+
+    # Drained cue whose word never played: board acted without its word.
+    drained = telemetry.record_drain_firing(ActionCue(anchor=50, spec="endvar"), spoken_chars=40)
+    assert drained.via == "drain"
+    assert drained.chars_late == -10
+    assert drained.on_time is False
+
+    summary = telemetry.turn_summary()
+    assert summary == {
+        "cues": 3,
+        "on_word": 2,
+        "drained": 1,
+        "on_time": 1,
+        "max_chars_late": 38,
+    }
+    # The summary resets the turn: nothing left to report.
+    assert telemetry.turn_summary() is None

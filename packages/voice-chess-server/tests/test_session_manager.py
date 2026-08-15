@@ -146,3 +146,54 @@ async def test_typed_prompt_falls_back_to_simulator_without_live_coach() -> None
     messages = manager._conversation_messages["session-1"]
     roles = [m.role for m in messages]
     assert roles.count("assistant") == 1  # simulator replied as before
+
+
+async def test_demo_prompt_review_navigation_and_sideline_flow() -> None:
+    manager = SessionManager()
+    await manager.agent_load_pgn("study", pgn="1. d4 Nf6 2. c4 e6 3. Nf3 c5", start_ply=0)
+
+    await manager.run_demo_prompt("study", "next move")
+    snapshot = manager.get_board_state("study")
+    assert snapshot.view_mode == "review"
+    assert snapshot.review_ply == 1
+
+    await manager.run_demo_prompt("study", "next move")
+    snapshot = manager.get_board_state("study")
+    assert snapshot.review_ply == 2
+
+    await manager.run_demo_prompt("study", "variation e4")
+    snapshot = manager.get_board_state("study")
+    assert snapshot.variation == ["e4"]
+
+    await manager.run_demo_prompt("study", "variation back")
+    snapshot = manager.get_board_state("study")
+    assert snapshot.variation == []
+    assert snapshot.review_ply == 2
+
+    await manager.run_demo_prompt("study", "variation e4")
+    await manager.run_demo_prompt("study", "end variation")
+    snapshot = manager.get_board_state("study")
+    assert snapshot.variation == []
+    assert snapshot.review_ply == 2
+
+    await manager.run_demo_prompt("study", "previous move")
+    snapshot = manager.get_board_state("study")
+    assert snapshot.review_ply == 1
+
+    tool_names = [trace.tool_name for trace in manager._tool_calls["study"]]
+    for expected in (
+        "show_next_move",
+        "play_variation_move",
+        "undo_variation_move",
+        "end_variation",
+        "show_previous_move",
+    ):
+        assert expected in tool_names, expected
+
+    replies = [
+        message.content
+        for message in manager._conversation_messages["study"]
+        if message.role == "assistant"
+    ]
+    assert any("Now reviewing move 1" in reply for reply in replies)
+    assert any("sideline" in reply for reply in replies)

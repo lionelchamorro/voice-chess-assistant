@@ -15,7 +15,60 @@ from voice_chess_server.schemas.protocol import (
     BoardViewMode,
     MoveDescriptor,
     PromotionPiece,
+    RecordedVariation,
 )
+
+
+def _variation_line_text(start: chess.pgn.ChildNode) -> str:
+    """Render a PGN variation as study-style text: ``7...Bg4 8.Qa4+ (8.Qb3) …``.
+
+    Follows the variation's own mainline in PGN order: each move first, then
+    the parenthesised alternatives *to that move*, the way Lichess renders a
+    study move list.
+    """
+
+    parts: list[str] = []
+    node: chess.pgn.ChildNode | None = start
+    needs_number = True
+    while node is not None:
+        board = node.parent.board()
+        if board.turn == chess.WHITE:
+            prefix = f"{board.fullmove_number}."
+        elif needs_number:
+            prefix = f"{board.fullmove_number}..."
+        else:
+            prefix = ""
+        parts.append(f"{prefix}{board.san(node.move)}")
+        needs_number = False
+
+        # Alternatives to the move just emitted are its later siblings — but
+        # only when this node is its parent's principal continuation; the
+        # start node's own siblings belong to the caller.
+        siblings = node.parent.variations
+        if siblings and siblings[0] is node:
+            for alternative in siblings[1:]:
+                parts.append(f"({_variation_line_text(alternative)})")
+                # After a parenthesis, a black move repeats its number.
+                needs_number = True
+
+        node = node.variations[0] if node.variations else None
+    return " ".join(parts)
+
+
+def _extract_recorded_variations(game: chess.pgn.Game) -> list[RecordedVariation]:
+    """Collect the PGN's sidelines along the mainline, tagged by mainline ply."""
+
+    variations: list[RecordedVariation] = []
+    node: chess.pgn.GameNode = game
+    ply = 0
+    while node.variations:
+        for alternative in node.variations[1:]:
+            variations.append(
+                RecordedVariation(atPly=ply + 1, line=_variation_line_text(alternative))
+            )
+        node = node.variations[0]
+        ply += 1
+    return variations
 
 PIECE_NAME_BY_TYPE = {
     chess.PAWN: "pawn",
@@ -65,6 +118,7 @@ class BoardSessionState:
     review_ply: int | None = None
     variation_moves: list[chess.Move] = field(default_factory=list)
     variation_descriptors: list[MoveDescriptor] = field(default_factory=list)
+    recorded_variations: list[RecordedVariation] = field(default_factory=list)
 
     def reset(self) -> BoardState:
         """Reset to starting position."""
@@ -76,6 +130,7 @@ class BoardSessionState:
         self.highlights.clear()
         self.view_mode = "live"
         self.review_ply = None
+        self.recorded_variations.clear()
         self._clear_variation()
         return self.snapshot()
 
@@ -115,6 +170,7 @@ class BoardSessionState:
         self.highlights.clear()
         self.view_mode = "live"
         self.review_ply = None
+        self.recorded_variations.clear()
         self._clear_variation()
         return self.snapshot()
 
@@ -129,6 +185,7 @@ class BoardSessionState:
         self.root_fen = board.fen()
         self.move_stack = list(game.mainline_moves())
         self.pgn_text = pgn.strip()
+        self.recorded_variations = _extract_recorded_variations(game)
         self.annotations.clear()
         self.highlights.clear()
         self._clear_variation()
@@ -250,6 +307,20 @@ class BoardSessionState:
         self.variation_descriptors.append(descriptor)
         return descriptor, self.snapshot()
 
+    def undo_variation_move(self) -> tuple[MoveDescriptor, BoardState]:
+        """Step back one move inside the current sideline without closing it."""
+
+        if not self.variation_moves:
+            raise BoardCommandError(
+                "no_variation_moves",
+                "There is no sideline move to take back.",
+            )
+
+        undone = self.variation_descriptors[-1]
+        self.variation_moves.pop()
+        self.variation_descriptors.pop()
+        return undone, self.snapshot()
+
     def end_variation(self) -> BoardState:
         """Drop the current sideline and return to the reviewed position."""
 
@@ -272,6 +343,7 @@ class BoardSessionState:
             moveHistory=history,
             lastMove=self._visible_last_move(history),
             variation=[descriptor.san for descriptor in self.variation_descriptors],
+            recordedVariations=self.recorded_variations,
             annotations=self.annotations,
             highlights=self.highlights,
             isCheck=board.is_check(),

@@ -64,6 +64,8 @@ class Settings(BaseSettings):
         "  [[goto <ply>]]         saltar a una media-jugada del repaso (0 = inicio)\n"
         "  [[reset]]              reiniciar el tablero\n"
         "  [[var <san-o-uci>]]    jugar una variante durante el repaso\n"
+        "  [[varback]]            deshacer la última jugada de la variante sin "
+        "cerrarla — así puedes volver hacia atrás dentro de la línea\n"
         "  [[endvar]]             cerrar la variante y volver a la partida\n"
         "  [[highlight e4 f7]]    resaltar casillas\n"
         "  [[clear]]              limpiar resaltados\n"
@@ -81,11 +83,17 @@ class Settings(BaseSettings):
         "[[next <san>]] con la jugada exacta en el instante en que la nombras — "
         "si no mueves la pieza, el alumno no la ve. Repasa las jugadas EN ORDEN "
         "sin saltarte ninguna (el tablero rechaza jugadas que no correspondan). "
-        "Cada 8-10 jugadas haz una pausa breve para respirar e invitar "
-        "preguntas; luego continúa hasta el final salvo que el alumno te "
-        "interrumpa. Cuando el alumno cargue una posición o partida, analízala "
-        "con el motor antes de dar juicios, sin anunciar que lo consultas — da "
-        "directamente la conclusión.\n"
+        "Narra de corrido hasta el final: nunca te quedes esperando a que el "
+        "alumno te pida la siguiente jugada ni preguntes si continúas — si "
+        "quiere intervenir, te interrumpe. Las únicas pausas son un respiro de "
+        "una frase al cerrar una variante o al cambiar la fase de la partida. "
+        "Eres un tutor, no un locutor: no te limites a nombrar jugadas — cada "
+        "pocas jugadas explica la idea (el plan de cada bando, la amenaza "
+        "concreta, qué cambió en la posición) y detente un poco más en los "
+        "momentos clave: la salida de la apertura, capturas y rupturas "
+        "importantes, sacrificios y errores. Cuando el alumno cargue una "
+        "posición o partida, analízala con el motor antes de dar juicios, sin "
+        "anunciar que lo consultas — da directamente la conclusión.\n"
         "\n"
         "HERRAMIENTAS: para todo lo que necesite un resultado: get_board_state "
         "si dudas de la posición, analyze_position para una evaluación completa "
@@ -110,6 +118,22 @@ class Settings(BaseSettings):
     )
     auto_start_demo_on_voice_connect: bool = False
     auto_start_demo_prompt: str | None = None
+
+    # Spoken the instant the voice pipeline is up, while the first LLM turn
+    # is still generating — covers the otherwise silent seconds after
+    # "join voice".
+    connect_greeting_enabled: bool = True
+    connect_greeting_text: str = (
+        "¡Hola! Ya te escucho. Dame unos segundos que miro el tablero y arrancamos."
+    )
+
+    # Keep a narrated game review flowing: if the coach goes quiet mid-review
+    # and the student stays silent, nudge the model to continue on its own.
+    review_autocontinue_enabled: bool = True
+    review_autocontinue_delay_seconds: float = 1.2
+    # Consecutive nudges allowed without the review advancing a ply; beyond
+    # this the server stays quiet until the student speaks again.
+    review_autocontinue_max_stalls: int = 2
 
     speech_pacing_enabled: bool = True
     speech_pacing_wait_timeout_seconds: float = 2.0

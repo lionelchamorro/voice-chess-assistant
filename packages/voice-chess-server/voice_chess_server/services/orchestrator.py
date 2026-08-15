@@ -18,6 +18,7 @@ from voice_chess_server.services.board_state import BoardCommandError
 from voice_chess_server.services.narration import (
     ChoreographyState,
     StreamMarkerParser,
+    SyncTelemetry,
     move_arguments,
     normalize_san,
     parse_action_spec,
@@ -48,6 +49,7 @@ PACED_TOOL_NAMES: frozenset[str] = frozenset(
         "go_to_move",
         "return_to_live",
         "play_variation_move",
+        "undo_variation_move",
         "end_variation",
     }
 )
@@ -241,13 +243,28 @@ class BotOrchestrator:
                 f"{situation} Repásala EN EL TABLERO, moviendo las piezas mientras hablas. "
                 "Tu PRIMERA marca es siempre [[goto 0]] para poner el tablero al inicio; "
                 "después avanza cada movimiento con [[next <san>]] incluyendo la jugada "
-                "exacta (ej. [[next Bd7]]) en el momento en que la comentas — una frase "
-                "corta por movimiento, ambos bandos, EN ORDEN y sin saltarte ninguna: el "
-                "tablero verifica cada jugada contra la partida y rechaza las que no "
-                "corresponden. Cada 8-10 jugadas haz una pausa breve e invita preguntas "
-                "antes de seguir. Nunca uses [[reset]] con una partida cargada (la "
-                "borraría). Usa evaluate_move en las jugadas dudosas y muestra "
-                "alternativas con [[var ...]] y [[endvar]]."
+                "exacta (ej. [[next Bd7]]) en el momento en que la comentas — ambos "
+                "bandos, EN ORDEN y sin saltarte ninguna: el tablero verifica cada "
+                "jugada contra la partida y rechaza las que no corresponden.\n"
+                "Eres un tutor, no un locutor: no te limites a cantar las jugadas. En "
+                "las jugadas normales basta una frase con la idea; en los momentos "
+                "clave (la salida de la apertura, capturas y rupturas importantes, "
+                "sacrificios, errores) detente dos o tres frases a explicar el plan de "
+                "cada bando y la amenaza concreta, apoyándote en evaluate_move para "
+                "fundamentar el juicio sin anunciar que consultas el motor.\n"
+                "Narra de corrido hasta el final de la partida: NUNCA te quedes "
+                "esperando a que el alumno te pida la siguiente jugada ni preguntes si "
+                "continúas — si quiere intervenir, te interrumpe. Las únicas pausas son "
+                "un respiro de una frase al cerrar una variante o una sección. Nunca "
+                "uses [[reset]] con una partida cargada (la borraría).\n"
+                "Si el PGN trae comentarios {...} o variantes entre paréntesis (...), es "
+                "material del autor del estudio y el alumno las ve listadas en su "
+                "planilla: al llegar a esa jugada explica el comentario con tus "
+                "palabras y demuestra la variante en el tablero — ábrela con "
+                "[[var <san>]] jugada a jugada, usa [[varback]] para volver hacia "
+                "atrás dentro de la línea cuando quieras retomar un momento anterior, "
+                "y ciérrala con [[endvar]] para volver a la partida y seguir con "
+                "[[next <san>]]."
             )
         elif kind == "reset":
             content = (
@@ -257,6 +274,38 @@ class BotOrchestrator:
         else:
             return False
         return await self._push_context_message(session_id, content)
+
+    def review_continue_prompt(self, session_id: str) -> str | None:
+        """Nudge text to keep a narrated review flowing, or None if not needed.
+
+        Called when the coach went quiet and the student stayed silent: if a
+        loaded game is still mid-review the model gets told to carry on
+        without waiting for permission; an open sideline gets closed first.
+        """
+
+        snapshot = self._session_manager.get_board_state(session_id)
+        if snapshot.view_mode != "review":
+            return None
+        total = len(snapshot.move_history)
+        if not total:
+            return None
+        if snapshot.variation:
+            return (
+                "[Tablero] Dejaste una variante abierta en el tablero "
+                f"({' '.join(snapshot.variation)}) y el alumno sigue escuchando. "
+                "Termina de explicarla, ciérrala con [[endvar]] y continúa el "
+                "repaso con [[next <san>]] sin esperar confirmación."
+            )
+        current_ply = snapshot.review_ply or 0
+        if current_ply >= total:
+            return None
+        next_san = snapshot.move_history[current_ply].san
+        return (
+            f"[Tablero] El repaso va por la jugada {current_ply} de {total} y el "
+            f"alumno sigue escuchando en silencio. La siguiente jugada es "
+            f"{next_san}: continúa narrando AHORA con [[next {next_san}]] — no "
+            "esperes a que te lo pida ni preguntes si sigues."
+        )
 
     async def deliver_text_prompt(self, session_id: str, prompt: str) -> bool:
         """Route a typed prompt to the live coach; False if no pipeline runs."""
@@ -318,6 +367,9 @@ class BotOrchestrator:
             elif action.verb == "reset":
                 await self._session_manager.agent_reset(session_id)
                 summary = "Board reset."
+            elif action.verb == "varback":
+                result = await self._session_manager.agent_undo_variation_move(session_id)
+                summary = f"Took back {result['move']['san']} in the sideline."
             elif action.verb == "endvar":
                 await self._session_manager.agent_end_variation(session_id)
                 summary = "Back to the reviewed game."
@@ -408,6 +460,25 @@ class BotOrchestrator:
         )
 
         if match_index is None:
+            # Models often re-narrate the move already on the board (typically
+            # right after a nudge that names the current position). That's not
+            # a desync: leave the board alone and whisper what comes next.
+            if search_start > 0:
+                shown = history[search_start - 1]
+                if normalize_san(shown.san) == expected or shown.uci == expected.lower():
+                    next_san = history[search_start].san if search_start < total else None
+                    await self._push_context_message(
+                        session_id,
+                        f"[Tablero] {shown.san} ya está en el tablero "
+                        f"(jugada {search_start}/{total})."
+                        + (
+                            f" La siguiente es {next_san}: continúa con [[next {next_san}]]."
+                            if next_san
+                            else " La partida ya terminó de repasarse."
+                        ),
+                        run_llm=False,
+                    )
+                    return f"Move {search_start}/{total} ({shown.san}) was already shown."
             real_next = history[search_start].san if search_start < total else None
             raise BoardCommandError(
                 "narration_desync",
@@ -531,6 +602,7 @@ class BotOrchestrator:
         llm.register_function("go_to_move", self._tool_go_to_move(session_id))
         llm.register_function("return_to_live", self._tool_return_to_live(session_id))
         llm.register_function("play_variation_move", self._tool_play_variation_move(session_id))
+        llm.register_function("undo_variation_move", self._tool_undo_variation_move(session_id))
         llm.register_function("end_variation", self._tool_end_variation(session_id))
 
         tools = ToolsSchema(
@@ -736,6 +808,16 @@ class BotOrchestrator:
                     required=[],
                 ),
                 FunctionSchema(
+                    name="undo_variation_move",
+                    description=(
+                        "Take back the latest sideline move without leaving the "
+                        "sideline. Use it to step backwards inside a variation you "
+                        "are exploring; end_variation drops the whole sideline."
+                    ),
+                    properties={},
+                    required=[],
+                ),
+                FunctionSchema(
                     name="end_variation",
                     description=(
                         "Remove the sideline from the board and return to the reviewed "
@@ -781,6 +863,52 @@ class BotOrchestrator:
         orchestrator = self
         marker_parser = StreamMarkerParser()
         choreography = ChoreographyState()
+        sync_telemetry = SyncTelemetry()
+
+        # Review auto-continue bookkeeping. `seq` bumps on any voice activity
+        # (user speech, bot speech, a new LLM completion); a scheduled nudge
+        # only fires if the session stayed exactly as quiet as when the bot
+        # stopped talking. `stalls` counts nudges without ply progress so a
+        # stuck model gets at most `review_autocontinue_max_stalls` retries.
+        review_flow: dict[str, Any] = {"seq": 0, "stalls": 0, "last_ply": None}
+        autocontinue_tasks: set[asyncio.Task] = set()
+
+        async def _review_autocontinue(snapshot_seq: int) -> None:
+            try:
+                await asyncio.sleep(self._settings.review_autocontinue_delay_seconds)
+                if review_flow["seq"] != snapshot_seq:
+                    return
+                prompt = self.review_continue_prompt(session_id)
+                if prompt is None:
+                    review_flow["stalls"] = 0
+                    review_flow["last_ply"] = None
+                    return
+                current_ply = self._session_manager.get_board_state(session_id).review_ply
+                if current_ply != review_flow["last_ply"]:
+                    review_flow["stalls"] = 0
+                    review_flow["last_ply"] = current_ply
+                if review_flow["stalls"] >= self._settings.review_autocontinue_max_stalls:
+                    log.info(
+                        "review_autocontinue_gave_up", session_id=session_id, ply=current_ply
+                    )
+                    return
+                review_flow["stalls"] += 1
+                log.info(
+                    "review_autocontinue_nudge",
+                    session_id=session_id,
+                    ply=current_ply,
+                    stall=review_flow["stalls"],
+                )
+                await self._push_context_message(session_id, prompt, run_llm=True)
+            except Exception:
+                log.exception("review_autocontinue_failed", session_id=session_id)
+
+        def _schedule_review_autocontinue() -> None:
+            if not self._settings.review_autocontinue_enabled:
+                return
+            nudge_task = asyncio.create_task(_review_autocontinue(review_flow["seq"]))
+            autocontinue_tasks.add(nudge_task)
+            nudge_task.add_done_callback(autocontinue_tasks.discard)
 
         class _NarrationMarkerProcessor(FrameProcessor):  # type: ignore[misc, valid-type]
             """Strip inline [[action]] markers from the LLM stream before TTS.
@@ -826,14 +954,53 @@ class BotOrchestrator:
                 await super().process_frame(frame, direction)
                 if isinstance(frame, TTSTextFrame):
                     for cue in choreography.on_word_spoken(frame.text):
+                        firing = sync_telemetry.record_word_firing(
+                            cue, frame.text, choreography.spoken_chars
+                        )
+                        log.info(
+                            "narration_cue_fired",
+                            session_id=session_id,
+                            spec=firing.spec,
+                            via=firing.via,
+                            word=firing.word,
+                            anchor=firing.anchor,
+                            chars_late=firing.chars_late,
+                            on_time=firing.on_time,
+                        )
                         await orchestrator.execute_narrated_action(session_id, cue.spec)
                 elif isinstance(frame, LLMFullResponseStartFrame):
                     choreography.on_playout_start()
                 elif isinstance(frame, BotStoppedSpeakingFrame):
                     for cue in choreography.drain():
+                        firing = sync_telemetry.record_drain_firing(
+                            cue, choreography.spoken_chars
+                        )
+                        log.info(
+                            "narration_cue_fired",
+                            session_id=session_id,
+                            spec=firing.spec,
+                            via=firing.via,
+                            anchor=firing.anchor,
+                            chars_late=firing.chars_late,
+                            on_time=firing.on_time,
+                        )
                         await orchestrator.execute_narrated_action(session_id, cue.spec)
+                    summary = sync_telemetry.turn_summary()
+                    if summary:
+                        log.info(
+                            "narration_sync_summary", session_id=session_id, **summary
+                        )
+                    _schedule_review_autocontinue()
                 elif isinstance(frame, InterruptionFrame):
                     choreography.clear()
+                    summary = sync_telemetry.turn_summary()
+                    if summary:
+                        log.info(
+                            "narration_sync_summary",
+                            session_id=session_id,
+                            interrupted=True,
+                            **summary,
+                        )
                 await self.push_frame(frame, direction)
 
         narration_enabled = self._settings.narrated_actions_enabled
@@ -866,6 +1033,10 @@ class BotOrchestrator:
             async def on_push_frame(self, data: Any) -> None:
                 frame = data.frame
                 if isinstance(frame, UserStartedSpeakingFrame):
+                    # The student engaged: cancel pending auto-continue nudges
+                    # and forgive earlier stalls.
+                    review_flow["seq"] += 1
+                    review_flow["stalls"] = 0
                     await self._set_state("listening")
                 elif isinstance(frame, UserStoppedSpeakingFrame):
                     await self._set_state("thinking")
@@ -880,12 +1051,16 @@ class BotOrchestrator:
                                 time.monotonic() - transport_started_at, 3
                             ),
                         )
+                    review_flow["seq"] += 1
                     pacer.on_bot_started_speaking()
                     await self._set_state("speaking")
                 elif isinstance(frame, BotStoppedSpeakingFrame):
                     pacer.on_bot_stopped_speaking()
                     await self._set_state("listening")
                 elif isinstance(frame, LLMFullResponseStartFrame):
+                    # A completion in flight means the coach is not stalled —
+                    # invalidate any pending auto-continue nudge.
+                    review_flow["seq"] += 1
                     pacer.on_llm_response_start()
                 elif isinstance(frame, LLMTextFrame):
                     pacer.on_llm_text()
@@ -930,6 +1105,16 @@ class BotOrchestrator:
                 return
             initial_turn_started = True
             log.info("voice_initial_turn_started", session_id=session_id, trigger=trigger)
+            # Speak a canned greeting right away: the first LLM turn takes
+            # seconds to produce audio and the student is otherwise left in
+            # silence wondering whether the connection worked.
+            if self._settings.connect_greeting_enabled and self._settings.connect_greeting_text:
+                try:
+                    await task.queue_frames(
+                        [TTSSpeakFrame(text=self._settings.connect_greeting_text)]
+                    )
+                except Exception:
+                    log.exception("connect_greeting_failed", session_id=session_id)
             # The opening move depends on the board the student prepared: a
             # loaded position or game takes priority over the auto demo, which
             # only plays on a pristine board.
@@ -1281,6 +1466,21 @@ class BotOrchestrator:
             action=action,
             completed_summary=lambda _args, result: (
                 f"Sideline continues with {result['move']['san']}."
+            ),
+            pace_with_speech=True,
+        )
+
+    def _tool_undo_variation_move(self, session_id: str):
+        async def action(_arguments: dict[str, Any]) -> dict[str, Any]:
+            return await self._session_manager.agent_undo_variation_move(session_id)
+
+        return self._tool_handler(
+            session_id,
+            "undo_variation_move",
+            started_summary="Taking back a sideline move.",
+            action=action,
+            completed_summary=lambda _args, result: (
+                f"Took back {result['move']['san']} in the sideline."
             ),
             pace_with_speech=True,
         )

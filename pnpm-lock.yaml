@@ -39,6 +39,37 @@ importers:
         specifier: ^7.0.0
         version: 7.3.2(@types/node@24.12.2)
 
+  examples/web2:
+    dependencies:
+      '@voice-chess/core':
+        specifier: workspace:*
+        version: link:../../packages/voice-chess-core
+      '@voice-chess/react':
+        specifier: workspace:*
+        version: link:../../packages/voice-chess-react
+      react:
+        specifier: ^19.0.0
+        version: 19.2.5
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.2.5(react@19.2.5)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.14
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.2.3(@types/react@19.2.14)
+      '@vitejs/plugin-react':
+        specifier: ^4.0.0
+        version: 4.7.0(vite@7.3.2(@types/node@24.12.2))
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
+      vite:
+        specifier: ^7.0.0
+        version: 7.3.2(@types/node@24.12.2)
+
   packages/voice-chess-core:
     devDependencies:
       typescript:

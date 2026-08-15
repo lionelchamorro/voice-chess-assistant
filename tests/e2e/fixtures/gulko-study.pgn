@@ -1,0 +1,261 @@
+[Event "entrenamiento Gulko por siempre: benoni"]
+[Date "2020.11.17"]
+[Result "*"]
+[Variant "Standard"]
+[ECO "?"]
+[Opening "?"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "benoni"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/u6I78yXC"]
+[Annotator "https://lichess.org/@/cronopio78"]
+[UTCDate "2020.11.17"]
+[UTCTime "23:03:17"]
+
+ *
+
+
+[Event "Sarajevo Bosna op 48th"]
+[Site "Sarajevo"]
+[Date "2018.05.10"]
+[Round "8"]
+[White "Kozul, Zdenko"]
+[Black "Yilmaz, Mustafa Enes"]
+[Result "0-1"]
+[WhiteElo "2597"]
+[BlackElo "2621"]
+[Variant "Standard"]
+[ECO "A77"]
+[Opening "Benoni Defense: Classical Variation, Czerniak Defense, Tal Line"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Kozul, Zdenko - Yilmaz, Mustafa Enes"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/49QR8SGi"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 { [%csl Gc5][%cal Gc7c5] } 2... e6 3. Nf3 c5 4. d5 (4. e3) 4... d6 5. Nc3 exd5 6. cxd5 { [%csl Gd5,Ge4,Ye5,Yf4,Yg5,Yh4,Yd4][%cal Ge2e4,Yg7g6,Yf8g7,Ba7a6,Bb7b5] } 6... g6 7. e4 Bg7 { [%cal Gc8g4,Gg4f3] } (7... Bg4 { [%csl Gg4][%cal Gg4f3] } 8. Qa4+ { [%csl Gd7][%cal Gb8d7] } (8. Qb3 { [%cal Gg4f3,Gb8d7] }) 8... Nbd7 9. Nd2 { [%csl Gc4][%cal Gf2f3,Gd2c4] }) 8. Be2 O-O { [%cal Gh2h3,Gf6g4] } 9. O-O Re8 { [%csl Ge4] } 10. Nd2 { [%csl Ga6,Gc7][%cal Gb8a6,Ga6c7] } 10... Nbd7 { [%csl Gd7] } 11. a4 (11. f4 { [%csl Ye4,Yd5,Yf4] } 11... c4 12. Bxc4 Nc5 { [%csl Ge4] }) 11... Ne5 12. Re1 (12. f4 Neg4 13. Nc4 (13. Rf3 Nh5 { [%csl Gd4][%cal Gg7d4] } 14. h3 Bd4+ 15. Kh1 Ng3+ { [%csl Gg3,Gg4,Gf3,Gd4] }) 13... Nxe4 14. Bxg4 Bd4+ 15. Kh1 Bxg4 16. Qxg4 Nf2+ { [%csl Gf2] }) 12... a6 { [%csl Gb5][%cal Gb7b5] } 13. Nf1 { [%csl Gf1] } (13. f4 Neg4 (13... Nxe4) 14. e5 (14. h3) (14. f5 Ne3 15. Qb3 Nfg4 16. h3 Qh4 17. Nf3 Qf2+) (14. Nf1 h5 15. h3 Nxe4 16. hxg4 Bd4+ 17. Kh1 Ng3+ 18. Nxg3 Qh4#) 14... dxe5) 13... Nfg4 { [%csl Gg4][%cal Gh2h3,Gg4h6,Gd8h4] } 14. f3 (14. h3 Nh6 { [%csl Gh4][%cal Gf7f5,Gh6f7] }) 14... Nh6 15. Be3 f5 { [%csl Gf5] } 16. Qd2 { [%csl Gd2,Ge3,Gh6][%cal Ge3h6] } 16... Nef7 (16... Nhf7 { [%csl Ge5] } 17. exf5 Bxf5 { [%cal Gf1g3,Gf3f4,Ge2d3,Gc3e4] }) 17. Bd3 fxe4 18. Bxe4 (18. fxe4 Ng4 { [%csl Gf7] } 19. h3 Nxe3 20. Nxe3 Qh4 21. Qf2 Qh6) 18... Bd7 { [%csl Gd7,Gb5][%cal Gb7b5,Gg7b2] } 19. h3 b5 20. axb5 axb5 21. Rxa8 Qxa8 { [%cal Gb2b4] } 22. g4 { [%csl Gg4] } 22... b4 23. Nd1 { [%csl Ga2] } 23... Rxe4 (23... Qa2) (23... c4 { [%cal Gd2b4] } 24. Qxb4 Ne5) 24. fxe4 Ne5 25. Nh2 Nhf7 { [%csl Gh6] } (25... Nc4 26. Qc1 { [%cal Gc4e3,Gd1e3] }) 26. Bf4 Bb5 { [%csl Gb5] } 27. Bxe5 Nxe5 28. g5 Qc8 { [%csl Gh3] } 29. Kg2 Nd3 { [%csl Ge1][%cal Gh2g4] } 30. Ng4 Nxe1+ 31. Qxe1 Bd7 { [%csl Gd7,Gf1][%cal Gb5d7] } 32. Qg3 Bxg4 33. Qxg4 Qxg4+ 34. hxg4 c4 { [%csl Gc4,Gb4] } 35. Ne3 Bxb2 36. Nxc4 { [%csl Gb4] } 36... Be5 37. Kf3 b3 38. Ke3 b2 39. Na3 Kg7 40. Kd3 h5 { 0-1 White resigns. } 0-1
+
+
+[Event "Chess.com U20 Speed"]
+[Site "chess.com INT"]
+[Date "2020.10.02"]
+[Round "2.16"]
+[White "Sarana, Alexey"]
+[Black "Sevian, Samuel"]
+[Result "0-1"]
+[WhiteElo "2654"]
+[BlackElo "2660"]
+[Variant "Standard"]
+[ECO "A70"]
+[Opening "Benoni Defense: Classical Variation, New York Variation"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Sarana, Alexey - Sevian, Samuel"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/kcrwjOQF"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6 7. h3 (7. Nf3 Bg7 8. Bd3 Kf8 (8... O-O 9. O-O Bg4 { [%csl Gf3][%cal Gg4f3] } 10. h3 Bxf3 11. Qxf3 a6 12. a4 Nbd7 { [%csl Gd6,Gb5,Ba8,Ba5][%cal Ga4a5,Gf6e8,Ge8c7,Gc7b5,Yc5c4,Ba8a5] }) 9. O-O { [%csl Gc8] }) 7... Bg7 8. Nf3 O-O 9. Bd3 a6 { [%csl Ga6,Gb5][%cal Gb7b5] } 10. a4 { [%cal Ga2a4,Gb7b5] } 10... Re8 11. O-O { [%cal Gc5c4,Gd3c4,Gf6e4,Gd3c2] } 11... Nbd7 12. Bf4 { [%cal Gb7b5,Gc8b7] } 12... Qe7 (12... Qc7 { [%csl Ge5][%cal Gf1e1,Gf3d2,Gd2c4] } 13. Re1 { [%csl Gd8,Gf6,Gh5,Gh3,Gg2][%cal Gd8f6,Gf6h5,Gh5f4] } (13. Rc1 { [%cal Gc5c4] } 13... c4 14. Bb1 { [%csl Gc5] } 14... Nc5) 13... Nh5 14. Bh2 Ne5 15. Be2 Nxf3+ 16. Bxf3 Nf6 17. e5 dxe5 18. d6 Qb6 19. Bxe5 { [%csl Gc5,Gb7,Ga6] } 19... Be6 20. a5 Qa7 21. Qa4 Red8 22. Qh4 Ne8 23. Bxg7 Kxg7 24. Rxe6 fxe6 25. Qe7+ Kg8 26. Qxe6+ Kh8 27. Nd5 Ng7 28. Qe5 Re8 29. Qc3 Rad8 30. Nc7 Rg8 31. Bd5 Rxd6 32. Bxg8 Kxg8 33. Re1 Qb8 34. Re7 Rd1+ 35. Kh2 Qf8 36. Qe5 Rd4 37. Nd5 Kh8 38. Rxb7 Rxd5 39. Qxd5 Qf4+ 40. g3 Qxf2+ 41. Qg2 Qe3 42. Rb8+ Ne8 43. Qc2 Qe7 44. Qc3+ Kg8 45. Qc4+ Kg7 46. Qxa6 Nd6 47. Qd3 c4 48. Qd4+ Kf7 49. Qf2+ Kg7 50. a6 Ne4 51. Qd4+ Kh6 52. Qe3+ g5 53. Rb6+ { Dreev, Alexey - Malakhov, Vladimir, 1-0, Villarrobledo op 22nd, 2007, https://lichess.org/nJdXiXCP }) 13. Re1 Ne5 14. Nxe5 dxe5 15. Bh2 { [%cal Gf6h5,Gh5f4] } 15... Nh5 { [%csl Gh5,Be2,Bg4][%cal Gd5d6,Gc3d5,Bd3e2,Be2g4] } 16. Be2 (16. a5 { [%csl Gg5][%cal Ge7g5] }) (16. d6 Qxd6) 16... Nf4 { [%cal Gg7d4] } 17. Bg4 (17. Bxf4 exf4 18. Bg4 Qh4 19. Bxc8 Raxc8) 17... Qg5 18. Bxf4 exf4 19. Bxc8 Raxc8 20. Qf3 Be5 { [%csl Ge5,Gc3] } 21. Rad1 b6 22. Rd2 Rcd8 23. Red1 Rd6 24. Qd3 { [%csl Ga6] } 24... h5 { [%csl Ga6][%cal Gf4f3] } (24... c4 25. Qxc4 f3) 25. Kh1 { [%csl Gf3] } 25... Rb8 { [%csl Gh3][%cal Gb6b5,Gh5h1] } 26. Ne2 { [%csl Ge2] } (26. Qxa6 f3 { [%csl Gf4,Ge5,Gh2][%cal Gg5f4] }) 26... b5 { [%csl Gb5] } 27. axb5 axb5 28. Ng1 c4 29. Nf3 Qe7 30. Qe2 Ra8 31. Rc2 Kg7 32. Qd2 Qf6 33. Qb4 Rb6 34. Qc5 Rab8 35. Rcd2 Bxb2 36. d6 c3 37. Rd5 b4 38. e5 (38. d7) 38... Qd8 39. e6 fxe6 40. Qd4+ (40. Ng5) 40... Qf6 41. Qxf6+ Kxf6 42. Rc5 b3 43. Ng5 c2 44. Ne4+ Kg7 45. Rc7+ Kh6 { [%cal Gh3h4,Ge4g5] } 46. Re1 R6b7 47. Nc5 Rxc7 48. dxc7 Rc8 49. Nxb3 Rxc7 { [%cal Gc2c1] } 50. Kh2 c1=Q 51. Nxc1 Bxc1 52. Rxe6 Ba3 53. Ra6 Bc5 54. h4 Bxf2 55. Ra8 Bg3+ 56. Kh3 Bf2 57. Rf8 Rc3+ 58. Kh2 Bxh4 59. Rh8+ Kg5 60. Rd8 Bg3+ 61. Kh3 Bh4+ 62. Kh2 Kg4 { 0-1 White resigns. } 0-1
+
+
+[Event "Politiken Cup 31st"]
+[Site "Helsingor"]
+[Date "2009.07.18"]
+[Round "1"]
+[White "Avrukh, Boris"]
+[Black "Hansen, Rasmus Agertoft"]
+[Result "1-0"]
+[WhiteElo "2641"]
+[BlackElo "2001"]
+[Variant "Standard"]
+[ECO "A65"]
+[Opening "Benoni Defense: King's Pawn Line"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Avrukh, Boris - Hansen, Rasmus Agertoft"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/S1QbwWZX"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6 7. Bd3 Bg7 8. h3 O-O 9. Nf3 Re8 10. O-O a6 11. a4 Nbd7 12. Re1 Nh5 13. Bg5 Qc7 14. Bf1 Ne5 15. Nd2 h6 16. Be3 Qe7 17. f4 Nd7 18. Qf3 Qh4 19. Nc4 Bf8 20. g4 Ng7 21. Bf2 Qf6 22. Bg2 Rb8 23. a5 b5 24. axb6 Nxb6 25. e5 dxe5 26. Nxe5 g5 27. Ne4 Qxf4 28. Qxf4 { 1-0 Black resigns. } 1-0
+
+
+[Event "Garmisch Partenkirchen"]
+[Site "Garmisch Partenkirchen"]
+[Date "1994.??.??"]
+[Round "6"]
+[White "Van Wely, Loek"]
+[Black "Lobron, Eric"]
+[Result "1-0"]
+[WhiteElo "2560"]
+[BlackElo "2580"]
+[Variant "Standard"]
+[ECO "A70"]
+[Opening "Benoni Defense: Classical Variation, New York Variation"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Van Wely, Loek - Lobron, Eric"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/tsHyiPoJ"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 e6 3. Nf3 c5 4. d5 exd5 5. cxd5 d6 6. Nc3 g6 7. e4 Bg7 8. h3 a6 9. a4 Qe7 10. Bd3 Nbd7 11. O-O O-O 12. Re1 Re8 13. Bf1 Nh5 14. Be3 Rb8 15. Nd2 Ne5 16. f4 Nd7 17. g4 Nhf6 18. Bf2 h5 19. g5 Nh7 20. Nc4 (20. Nf3) 20... Nxg5 21. fxg5 b5 22. axb5 axb5 23. Na5 b4 24. Nb5 Ba6 25. Nc7 Qxg5+ 26. Bg2 Bb5 27. Nxb5 Rxb5 28. Nc4 Bf8 29. Qc1 Qd8 30. Bg3 Nb6 31. Rf1 Nxc4 32. Qxc4 Rb7 33. b3 Bg7 34. Ra6 Be5 35. Bxe5 Rxe5 36. Qd3 Qe7 37. Rc6 Ra7 38. Qb5 Rd7 39. Rc8+ Rd8 40. Rxd8+ Qxd8 41. Qb7 Re7 42. Qc6 Kg7 43. Kh1 Re5 44. Qb7 Re7 45. Qa6 Re5 46. Qa1 Qe7 47. Qc1 Kg8 48. Qf4 Kg7 49. Rf2 Kg8 50. Qf6 Qc7 51. Ra2 Re8 52. Ra6 c4 53. Rc6 Qa7 54. Rxc4 Qe3 55. Rc7 Rf8 56. Qxd6 Qxb3 57. Rb7 Qd3 58. Rxb4 Qa3 59. e5 Rc8 60. e6 fxe6 61. Qxe6+ Kh7 62. Qf7+ Kh6 63. Qf4+ { 1-0 Black resigns. } 1-0
+
+
+[Event "FIDE World Cup"]
+[Site "Tromsoe"]
+[Date "2013.08.11"]
+[Round "1.1"]
+[White "Shimanov, Aleksandr"]
+[Black "Jones, Gawain C B"]
+[Result "1/2-1/2"]
+[WhiteElo "2655"]
+[BlackElo "2645"]
+[Annotator "pablo"]
+[Variant "Standard"]
+[ECO "A70"]
+[Opening "Benoni Defense: Classical Variation, New York Variation"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Shimanov, Aleksandr - Jones, Gawain C B"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/RBFIDOwp"]
+
+1. d4 Nf6 2. c4 e6 3. Nf3 c5 4. d5 d6 5. Nc3 exd5 6. cxd5 g6 7. h3 Bg7 8. e4 O-O 9. Bd3 { [%cal Ga7a6] } 9... b5 { [%csl Gc5,Gb5][%cal Gc5c4,Gb5b4] } 10. Bxb5 (10. Nxb5 Nxe4 11. Bxe4 Re8 { [%csl Gh6][%cal Gf3g5,Gh7h6] } 12. Ng5 { [%csl Gg5,Ga5,Ge6][%cal Gd8a5,Gh7h6] } 12... h6 (12... Qa5+ 13. Nc3 { [%csl Ga6][%cal Gc8a6] } 13... Ba6 14. Bd2 Nd7 15. Qc2 Rab8 16. O-O-O Ne5 17. Rhe1 Rec8 18. Na4 Rb4 { [%csl Ga4] } 19. f4 Nc4 20. Bf5 Rcb8 (20... gxf5 { [%csl Gf5] } 21. Qxf5 { [%csl Gh7,Gf7] } 21... Qxa4 { [%csl Gb2] } (21... Bxb2+ 22. Nxb2 { [%csl Gf7] }) 22. Qxf7+ Kh8 23. Bc3) 21. Bxb4 Qxb4 22. a3 Nxa3 23. bxa3 Qxa3+ 24. Kd2 { [%csl Gg3] } 24... Qg3 25. Rb1 Qxf4+ 26. Kd1 Rxb1+ 27. Qxb1 Qd4+ 28. Kc1 Qf4+ 29. Kd1 gxf5 30. Re8+ Bf8 31. Nxc5 Qd4+ 32. Kc1 Qxc5+ 33. Qc2 Qg1+ 34. Qd1 Qc5+ 35. Qc2 Qg1+ 36. Qd1 Qxg2 37. Qh5 Qg1+ { Jobava, Ba - Mamedyarov, S., 1/2-1/2, Tashkent FIDE GP 2014, https://lichess.org/b0PYFo6G }) 13. Ne6 fxe6 14. O-O) 10... Nxe4 11. Nxe4 Qa5+ 12. Nfd2 Qxb5 13. Nxd6 { [%csl Ge8] } 13... Qa6 14. N2c4 { [%csl Ge1] } 14... Nd7 (14... Rd8 15. Bf4 Bf8 16. Qe2 Bxd6 17. Nxd6 Rxd6 18. Qe8+ Kg7 19. Bxd6 Qxd6 20. Qxc8) 15. O-O Ne5 16. Nxc8 Raxc8 17. Nxe5 Bxe5 18. Re1 Qd6 19. Bh6 Rfd8 { [%csl Gd5] } 20. Re2 Qxd5 21. Qa4 (21. Qxd5 Rxd5 22. Rae1 f6 23. f4 Bd4+ 24. Kh2 Rh5) 21... Bd6 { [%csl Ga7,Gc5] } (21... Qd4 22. Qxa7 (22. Qa5 Bc7 23. Qxa7 Qd1+ 24. Re1 Qh5 25. Be3) 22... Qd1+ 23. Re1 Qh5 24. Be3 Bxb2) 22. Rae1 { [%csl Yh6] } 22... Bf8 23. Re8 Qd4 24. Rxd8 Qxd8 (24... Rxd8 25. Re8 Rxe8 26. Qxe8 Qd6 27. Qa8) 25. Bxf8 Kxf8 26. Qxa7 Qd5 27. Qa6 Ra8 28. Qf6 Kg8 29. a3 h5 30. Re7 Rc8 31. h4 Rf8 32. Kh2 Qb3 33. g3 Qb8 34. a4 Qb4 35. Ra7 { [%csl Gf8] } 35... Qd4 36. Qxd4 cxd4 37. Rc7 { [%cal Gc7d7] } 37... d3 38. a5 Rb8 39. a6 d2 40. a7 Rd8 41. a8=Q Rxa8 42. Rd7 Rb8 43. Rxd2 f6 44. Kg2 Rb3 45. Kf1 Kf7 46. Ke2 g5 47. hxg5 fxg5 48. Kd1 h4 49. gxh4 gxh4 50. Ke2 h3 51. Kf1 Kf6 52. Kg1 Kf5 53. Kh2 Kf4 54. Rc2 Kf5 55. Rc3 Rxb2 56. Kxh3 Rxf2 { 1/2-1/2 The game is a draw. } 1/2-1/2
+
+
+[Event "Rated Blitz game"]
+[Site "https://lichess.org/5T4hwECA"]
+[Date "2020.11.13"]
+[White "cronopio78"]
+[Black "lucas444"]
+[Result "1-0"]
+[WhiteElo "2367"]
+[BlackElo "2373"]
+[TimeControl "180+0"]
+[Termination "Normal"]
+[Annotator "lichess.org"]
+[Variant "Standard"]
+[ECO "B90"]
+[Opening "Sicilian Defense: Najdorf Variation, Lipnitsky Attack"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "cronopio78 - lucas444"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/aPHGTrcq"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bc4 { B90 Sicilian Defense: Najdorf, Lipnitsky Attack } 6... e6 7. Bb3 Nbd7 8. Bg5 Nc5 9. Qe2 Be7 { [%csl Gf4][%cal Gf2f4] } 10. O-O-O { [%csl Ge4][%cal Gf6e4] } (10. f4 h6 11. Bxf6 Bxf6) 10... Qc7 (10... Nfxe4 { [%csl Gd6] } 11. Bxe7 Nxc3 12. Bxd8 Nxe2+ 13. Nxe2 Kxd8 { [%csl Gb3][%cal Gd8c7,Gc8d7,Gd7c6] } 14. Rxd6+ { [%csl Gd6] } 14... Kc7) 11. f4 h6 12. Bh4 g5 13. fxg5 Nfd7 { [%cal Gd7e5] } 14. Bxe6 fxe6 15. Qh5+ Kd8 16. gxh6 Ne5 17. Qxe5 dxe5 18. Nxe6+ Ke8 19. Nxc7+ Kf7 20. Bxe7 Kxe7 21. Nxa8 Rxh6 22. Nc7 Bg4 23. N7d5+ { Black resigns. } 1-0
+
+
+[Event "Team Championship of USSR, juniors"]
+[Site "Kharkov"]
+[Date "1953.??.??"]
+[White "Isaak Birbrager"]
+[Black "Mikhail Tal"]
+[Result "0-1"]
+[Variant "Standard"]
+[ECO "A70"]
+[Opening "Benoni Defense: Classical Variation"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Isaak Birbrager - Mikhail Tal"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/yvafnRwN"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 { [%csl Gd5][%cal Ge2e4,Ge4d5] } 4... exd5 5. cxd5 { [%cal Gb7b5,Ga7a6] } 5... d6 { [%csl Gd5][%cal Gc1f4,Ge2e3] } 6. e4 g6 { [%csl Ge4,Gd5,Gf4,Ye5][%cal Gf2f4,Ye4e5] } 7. Nf3 (7. f4 { [%csl Gf4][%cal Ge4e5] }) 7... Bg7 8. Bd3 { [%csl Ge4,Ga6,Gb5,Gg4][%cal Ga7a6,Gb7b5] } 8... O-O (8... Bg4 { [%csl Yg4][%cal Yg4f3] } 9. Qa4+ { [%csl Gf3] } 9... Nbd7 10. Nd2 { [%csl Gd2,Gg4,Gc4][%cal Gd2c4] }) (8... a6 { [%csl Ga4][%cal Ga2a4] } 9. a4 Bg4 { [%csl Ga4,Gb3,Gb7,Gd7,Ye5,Yf4,Yd4,Bf6][%cal Gd1a4,Gg4f3,Gb8d7,Gg2f3] }) 9. O-O Na6 10. Nd2 { [%csl Gc7][%cal Ga6c7] } 10... Nb4 11. Be2 { [%csl Ga3,Gb4][%cal Ga2a3,Gb4a6,Ga6c7,Ga3a4] } (11. Bb1 { [%csl Ge4,Ga1,Gc1][%cal Ga1b1,Gb2b4,Ga2a3] }) 11... Re8 { [%csl Ge8][%cal Ge8e4,Gf6e4] } 12. a3 Na6 13. Re1 { [%csl Ge4,Ye5][%cal Ye4e5] } 13... Nc7 { [%csl Ge4][%cal Gf6e4] } 14. Qc2 Rb8 15. a4 { [%csl Ga6][%cal Ga7a6,Ga4a5,Bc8d7,Yc7b5] } 15... b6 { [%csl Gb3,Gb6][%cal Ga1a3,Ga3b3,Ga7a6] } 16. Nb5 { [%csl Ge4,Ga7][%cal Gc7b5,Ga4b5] } (16. Nc4 Ba6 { [%cal Ga6c4,Gc8g4,Gg4f3] } 17. Bf4 Bxc4 18. Bxc4 a6 19. Qd3 Ng4 { [%csl Gg4] } 20. Qg3 (20. Bxa6 Bd4 21. Bg3 h5 22. h3 (22. Ne2 { [%csl Gd4,Ga6][%cal Gh2h3,Gd4b2] } 22... h4 (22... Bxb2 23. Rab1 h4 { [%csl Gb2,Ge5][%cal Gb2e5] })) 22... h4 23. hxg4 hxg3 { [%csl Gf2,Ga6] }) 20... Ne5 { [%csl Ge5][%cal Gf6g4,Gg4e5] } 21. Bf1 b5 22. axb5 axb5 23. Bg5 Qc8 24. Ra5 c4 25. Na2 Na6 { [%csl Gc5,Gb3,Gd3][%cal Ga6c5] } 26. Nc3 Nc7 27. Be3 Rb7 28. Na2 Ng4 29. Qxd6 Bxb2 30. Qc5 { [%csl Gb5,Ge4,Gd5] } 30... Qd8 31. Qc6 Rb8 32. Bf4 Ne5 33. Bxe5 Bxe5 34. Ra7 Qd6 35. Qxd6 Bxd6 36. g3 f6 37. Kg2 Ra8 38. Rxa8 Rxa8 39. Nc3 g5 40. Rb1 { [%csl Ge5,Gf4,Ge3,Gd4,Gb5] } 40... b4 41. Nd1 c3 42. Ne3 Bc5 43. Bc4 Kf8 44. Nc2 Ne8 45. f3 Nd6 46. Bb3 g4 { [%csl Gg4] } 47. h3 gxf3+ 48. Kxf3 Re8 49. Re1 Re5 50. g4 Ke7 51. Re2 Kd8 52. Re1 Kc7 53. h4 h6 54. Re2 Kb6 55. Ne1 Kb5 56. Nd3 Nc4 57. Nxe5 Nxe5+ 58. Kg3 Nd3 59. Rc2 { [%csl Gc5][%cal Gd3c5] } 59... Bd6+ { Paragua, Mark - Shabalov, Alexander, 0-1, Foxwoods op 10th, 2008, https://lichess.org/WYcqIf1P } { [%csl Gb4][%cal Gd3c5,Gd6e5] }) (16. Ra3) 16... a6 { [%csl Ga7,Gd7][%cal Gc8d7] } 17. Nxc7 (17. Na7 { [%csl Gd7,Ge1,Gc1,Ga1,Ga7][%cal Gc8d7] }) 17... Qxc7 18. Ra2 Qe7 19. f3 { [%csl Gg2,Gf3,Ge4,Gd5] } 19... Nh5 { [%csl Gh5][%cal Gg7d4,Ge7h4,Gf7f5] } 20. Nf1 f5 21. Bd3 f4 { [%cal Gg7d4,Gh5g3,Ge7h4] } 22. g4 Bd4+ 23. Kh1 Qh4 { [%csl Ge1] } 24. Re2 Qh3 { [%csl Gh3,Gf3][%cal Gh3f3] } 25. Rg2 { [%csl Gf3] } 25... Qxf3 (25... Bxg4 26. fxg4 f3 27. Rd2 Rxe4 { [%csl Ge4,Gf1] } 28. gxh5 Re2) 26. Nd2 Qe3 27. Nf1 Qf3 28. Nd2 Bxg4 29. Nxf3 Bxf3 30. h4 Rf8 { [%csl Gb3][%cal Gb2b3,Ga2g2] } 31. Be2 Ng3+ 32. Kh2 Bxg2 33. Kxg2 Nxe2 34. Qxe2 f3+ { [%csl Gf3] } 35. Qxf3 Rxf3 36. Kxf3 { [%csl Ge4,Gh4,Gd5][%cal Gb6b5] } 36... Rf8+ 37. Kg3 Be5+ 38. Kg2 Bf4 { 0-1 White resigns. } 0-1
+
+
+[Event "USSR Championship"]
+[Site "Moscow URS"]
+[Date "1957.02.16"]
+[Round "18"]
+[White "Bukhuti Gurgenidze"]
+[Black "Mikhail Tal"]
+[Result "0-1"]
+[Variant "Standard"]
+[ECO "A78"]
+[Opening "Benoni Defense: Classical Variation, Czerniak Defense"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Bukhuti Gurgenidze - Mikhail Tal"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/AALGqoGn"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. Nf3 g6 7. e4 Bg7 8. Be2 O-O 9. O-O Re8 10. Nd2 Na6 11. Re1 Nc7 12. a4 b6 13. Qc2 Ng4 14. h3 Nxf2 15. Kxf2 Qh4+ 16. Kf1 Bd4 { [%csl Gf2][%cal Gh4f2] } 17. Nd1 Qxh3 18. Bf3 Qh2 { [%csl Gh2] } 19. Ne3 f5 { [%csl Gf5,Gh4][%cal Gf6h5,Gg7d4,Gf7f5] } 20. Ndc4 fxe4 21. Bxe4 Ba6 { [%csl Ge3,Ge4] } 22. Bf3 Re5 23. Ra3 Rae8 24. Bd2 Nxd5 25. Bxd5+ Rxd5 26. Ke2 (26. Nxd5 { [%csl Gg1] }) 26... Bxe3 27. Rxe3 Bxc4+ { 0-1 White resigns. } { [%csl Gc4,Gd2][%cal Gc2c4,Gh2g2] } 28. Kd1 Rxe3 29. Rxe3 { [%csl Gg1] } 29... Qg1+ 30. Re1 Qf2 { [%csl Gd2,Gb3][%cal Gc4b3] } 0-1
+
+
+[Event "Reggio Emilia-Riga"]
+[Site "Reggio Emilia ITA"]
+[Date "1957.11.??"]
+[White "Elio Romani"]
+[Black "Mikhail Tal"]
+[Result "0-1"]
+[Variant "Standard"]
+[ECO "A64"]
+[Opening "Benoni Defense: Fianchetto Variation, Hastings Defense, Main Line"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Elio Romani - Mikhail Tal"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/jFt8Xp2K"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 e6 3. Nc3 c5 4. d5 exd5 5. cxd5 d6 6. Nf3 g6 7. g3 Bg7 8. Bg2 O-O 9. O-O a6 10. a4 { [%csl Yg2,Yd5,Yh4][%cal Yg2d5,Yd8h4] } 10... Nbd7 { [%csl Gd7,Gb5,Ge5][%cal Gb7b5,Gf8e8] } 11. Nd2 Re8 12. Nc4 Nb6 { [%csl Gc4][%cal Gc4a3] } 13. Ne3 { [%csl Ge2,Gg4,Yd4,Yc4,Yb4,Bb3,Yd5][%cal Gf6g4] } 13... Ng4 { [%csl Ge2,Gg4] } 14. Qb3 Rb8 15. h3 Nxe3 16. Bxe3 Nd7 17. Ne4 Qe7 18. Bf4 Ne5 { [%csl Ga5][%cal Ga4a5] } 19. Qb6 (19. a5 Bf5 (19... Bd7 { [%csl Gb5,Gd7,Ge4][%cal Gh7h5,Gh5h4,Gg6g5] })) 19... Nc4 20. Qb3 b5 21. axb5 axb5 22. g4 Bxb2 23. Nxd6 Bxa1 24. Nxc4 Ra8 25. Nb6 Ra5 26. d6 Qa7 27. Bc6 Be6 28. Qc2 Rb8 29. Nd5 Bxd5 30. Bxd5 Ra4 31. e3 Bg7 32. Bc6 Qb6 33. Bd5 { [%csl Gd6] } 33... Rxf4 34. exf4 Qxd6 35. Qe4 Rd8 36. Bc6 b4 37. Ba4 Qd4 38. Qe7 Bf6 39. Qb7 Qxf4 40. Bb3 c4 41. Bc2 Be5 42. Qg2 b3 43. Bb1 c3 { 0-1 White resigns. } { [%csl Gc3,Gb3] } 0-1
+
+
+[Event "USSR Championship"]
+[Site "Leningrad URS"]
+[Date "1971.09.27"]
+[Round "9"]
+[White "Vladimir Borisovich Tukmakov"]
+[Black "Mikhail Tal"]
+[Result "0-1"]
+[Variant "Standard"]
+[ECO "A75"]
+[Opening "Benoni Defense: Classical Variation, Argentine Counterattack"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Vladimir Borisovich Tukmakov - Mikhail Tal"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/aHGERSWg"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. Nf3 g6 7. e4 Bg7 8. Be2 O-O 9. O-O { [%csl Ga6][%cal Gb8a6] } 9... a6 (9... Na6) 10. a4 Bg4 { [%cal Gf3d2] } 11. Bf4 Re8 { [%csl Ge4] } 12. Qc2 (12. Nd2 Bxe2 13. Qxe2 Nh5 14. Be3 Nd7 15. g4 Nhf6 16. f3 Ne5 17. h3 b6 18. Rab1 (18. f4 { [%csl Ge4][%cal Ge5d7] } 18... Ned7 19. g5 Nh5) 18... Qc7 19. Rfc1 h5 20. Kg2 hxg4 21. hxg4 Qd7 22. Rh1 b5 23. g5 Nh5 24. axb5 axb5 25. Nxb5 Rab8 26. Nc3 Rb4 27. Nd1 Reb8 28. Rh4 { [%csl Gb4,Gb2] } 28... Qe7 29. f4 Nc4 30. Kf3 Nxd2+ 31. Bxd2 Rb3+ 32. Be3 Bd4 33. Ra1 Bxe3 34. Nxe3 Rxb2 35. Qa6 R2b4 36. f5 Qe5 37. Rg4 Qh2 38. Ra2 Qh3+ 39. Kf2 Rb2+ 40. Rxb2 { Mecking, Henrique - Vasquez Schroder, Rodrigo Rafael, 0-1, Sao Paulo zt, 1993, https://lichess.org/Xdtvr4G9 } { [%csl Gb2,Gh1] }) 12... Qc7 13. b3 Nbd7 14. Rfe1 Rab8 15. a5 Rbc8 16. Bd2 c4 (16... Bxf3 17. Bxf3 Ne5 18. Be2 { [%csl Gf6,Gd8,Gc7][%cal Gh7h5] } 18... c4) 17. bxc4 Nc5 { [%csl Gd3][%cal Ge2d3] } 18. h3 { [%cal Gg4f3,Ge2f3] } 18... Bd7 19. Be3 Nfxe4 20. Bd4 Bxd4 21. Nxd4 { [%cal Gc7d8,Gd8f6] } 21... Qd8 22. Bg4 Nxc3 23. Qxc3 Qf6 { [%csl Gd5,Gc4,Ga5] } 24. Bxd7 Nxd7 25. Rxe8+ Rxe8 26. Rd1 Re4 { [%csl Ge4] } 27. Qd2 { [%csl Ga5,Gc4] } 27... h5 28. f3 Re8 29. Nb3 Qe7 30. Rb1 Qe5 31. Qf2 Qf5 32. Nd2 Qc2 33. Re1 Rxe1+ 34. Qxe1 Ne5 35. Qe2 Kg7 36. Qe3 Nxc4 37. Qd4+ Ne5 38. f4 Qd3 39. Qb2 Qe3+ { 0-1 White resigns. } 0-1
+
+
+[Event "Bled-Zagreb-Belgrade Candidates"]
+[Site "Bled, Zagreb & Belgrade YUG"]
+[Date "1959.10.19"]
+[Round "23"]
+[White "Svetozar Gligoric"]
+[Black "Mikhail Tal"]
+[Result "0-1"]
+[Variant "Standard"]
+[ECO "A78"]
+[Opening "Benoni Defense: Classical Variation, Czerniak Defense"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Svetozar Gligoric - Mikhail Tal"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/DjpuxNcf"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6 7. Nf3 Bg7 8. Be2 O-O 9. O-O Re8 10. Nd2 Na6 11. Rb1 Bd7 12. Re1 Rb8 13. b3 b5 14. Bb2 { [%csl Ge4] } 14... Nc7 { [%csl Gb2,Gg7] } 15. Qc2 Qe7 16. Nd1 { [%cal Gf6e4] } 16... Bh6 { [%csl Gd2,Ge4,Gg8][%cal Gh6d2] } (16... Nxe4 17. Bd3 { [%csl Gd3] } 17... f5 18. f3 (18. Bxe4 fxe4) (18. Bxg7 Kxg7) 18... Qh4) 17. f3 Nh5 { [%csl Gh6,Gh5] } 18. Nf1 Nxd5 19. exd5 Bf5 20. Qc3 { [%csl Gh8] } 20... Bg7 21. Qc1 Bxb1 22. Bxg7 Kxg7 23. Qxb1 { [%csl Gb8] } 23... Nf4 24. Nde3 Qe5 25. Bxb5 Rxb5 26. Nf5+ gxf5 27. Rxe5 Rxe5 28. g3 Ne2+ 29. Kf2 Kg8 30. Ne3 Nd4 31. f4 { [%csl Gd4] } 31... Re4 { [%csl Ge4] } 32. g4 Rxf4+ 33. Kg2 fxg4 34. Nc4 Nf3 35. Qc1 Rf6 36. Qe3 Kf8 37. Qe4 Rb8 38. Qxh7 Re8 39. Qh8+ Ke7 40. Qg7 Nh4+ 41. Kg1 Nf3+ 42. Kg2 Rg6 43. Qc3 Nd4 44. b4 Kf8 45. Ne3 g3 46. h3 (46. hxg3 Rxg3+ 47. Kxg3 Ne2+ { [%csl Ge2] }) 46... Rf6 { 0-1 White resigns. } 0-1
+
+
+[Event "Herceg Novi blitz"]
+[Site "Herceg Novi MNE"]
+[Date "1970.04.08"]
+[Round "9.1"]
+[White "Samuel Reshevsky"]
+[Black "Mikhail Tal"]
+[Result "0-1"]
+[Variant "Standard"]
+[ECO "A65"]
+[Opening "Benoni Defense: King's Pawn Line"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Samuel Reshevsky - Mikhail Tal"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/zmTd90jR"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6 7. Bb5+ { [%csl Gd7][%cal Gf6d7] } 7... Nbd7 8. f4 Bg7 { [%csl Gd7,Gb5] } 9. Nf3 { [%cal Ge4e5] } (9. e5 { [%csl Ge6][%cal Ge5e6] }) 9... O-O 10. O-O a6 11. Bd3 Re8 12. a4 c4 { [%csl Ge5][%cal Gd7c5,Ge8e4] } 13. Bc2 Nc5 { [%csl Ge4] } 14. e5 Ng4 15. h3 Nh6 { [%csl Gh6] } 16. Be3 Nd7 { [%csl Ge5,Gf4] } 17. g4 (17. e6 fxe6 18. dxe6 { [%csl Gc5] } 18... Nf6 (18... Rxe6 19. Nd5 Nc5 20. Bd4 { [%csl Ga7,Ga8] })) 17... dxe5 18. fxe5 Nxe5 19. Nxe5 Rxe5 20. Bd4 Rg5 21. Bxg7 Nxg4 22. hxg4 Bxg4 23. Qd4 Bh3+ 24. Kf2 Rg2+ { [%csl Ge1][%cal Gf2e1] } 25. Kf3 Qg5 26. Qf4 Qh5+ 27. Ke3 Re8+ { [%csl Ge4][%cal Gc2e4] } 28. Kd4 (28. Be4 { [%csl Gf5][%cal Gf7f5] }) 28... Rg4 29. Bf6 Bxf1 30. Rxf1 Rxf4+ 31. Rxf4 Qh2 32. Re4 Qf2+ 33. Kxc4 Rc8+ 34. Kb3 Qxf6 { 0-1 White resigns. } 0-1
+
+
+[Event "Jurmala"]
+[Site "Jurmala URS"]
+[Date "1985.09.03"]
+[Round "5"]
+[White "Mikhail Gurevich"]
+[Black "Mikhail Tal"]
+[Result "0-1"]
+[Variant "Standard"]
+[ECO "A56"]
+[Opening "Benoni Defense"]
+[StudyName "entrenamiento Gulko por siempre"]
+[ChapterName "Mikhail Gurevich - Mikhail Tal"]
+[ChapterURL "https://lichess.org/study/LWjB9Fkc/HC26e8C1"]
+[Annotator "https://lichess.org/@/cronopio78"]
+
+1. d4 Nf6 2. c4 c5 3. d5 g6 4. Nc3 Bg7 5. e4 O-O 6. Nge2 e6 7. Ng3 exd5 8. cxd5 d6 9. Be2 { [%cal Gg1e2,Ge2g3] } 9... a6 10. a4 Nbd7 11. O-O { [%csl Gh4][%cal Gh7h4] } 11... Qc7 12. Be3 Re8 13. f3 Rb8 14. Qd2 { [%cal Gc5c4,Gb7b5] } 14... Qa5 (14... c4) 15. Qc2 Ne5 16. h3 Qb4 17. Na2 Qa5 { [%csl Ga5] } 18. b4 { [%csl Gf2][%cal Gg3h1,Gh1f2] } 18... cxb4 19. Rab1 Bd7 20. Rxb4 b5 21. Qb1 h5 22. Rd1 Qc7 23. axb5 axb5 24. Bxb5 Bxb5 25. Rxb5 Rxb5 26. Qxb5 Rb8 27. Qa4 h4 { [%csl Gf1][%cal Gg3f1] } 28. Ne2 (28. Nh1 { [%csl Gf2][%cal Gh1f2] }) 28... Rb2 29. Rc1 Qb8 30. Nac3 Nh5 31. Rc2 Ng3 32. Ba7 Qb7 33. Bd4 Kh7 34. Rxb2 Qxb2 35. Qd1 Nxf3+ 36. gxf3 Bxd4+ { [%cal Gd1d4,Gb2e2] } 37. Nxd4 (37. Qxd4 Qxe2) 37... Qxc3 38. Kf2 Qb2+ { 0-1 White resigns. } 39. Ke1 (39. Ne2 Qb6+ { [%csl Gd4][%cal Gd1d4] } (39... g5 40. Qd3 { [%csl Gd4][%cal Gd3d4] } 40... Nxe2 (40... Kg7 41. Qd4+) (40... Kh6 41. Qc4 Qd2 42. Qa6 f6 (42... Kg7 43. Qb5 Kf6 44. Qa6 Qxe2+ 45. Qxe2 Nxe2 46. Kxe2 Ke5 47. Ke3 f5 48. exf5 Kxf5 { [%cal Gf5f4] }) 43. Qb5) 41. Qxe2 Qxe2+ 42. Kxe2 Kg6 { [%cal Gg6f6,Gf6e5,Ge2e3] })) 39... Qg2 0-1
+
+

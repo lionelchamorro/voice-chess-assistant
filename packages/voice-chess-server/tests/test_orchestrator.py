@@ -735,3 +735,65 @@ async def test_evaluate_move_tool_rejects_illegal_moves() -> None:
     assert good.results[0]["verdict"] in {"excelente", "buena"}
 
     await orchestrator.shutdown()
+
+
+async def test_review_continue_prompt_only_fires_mid_review() -> None:
+    from voice_chess_server.core.config import Settings
+    from voice_chess_server.services.orchestrator import BotOrchestrator
+    from voice_chess_server.services.session_manager import SessionManager
+
+    settings = Settings(deepgram_api_key="x", openai_api_key="x", elevenlabs_api_key="x")
+    session_manager = SessionManager()
+    orchestrator = BotOrchestrator(settings=settings, session_manager=session_manager)
+
+    # Live board: nothing to continue.
+    assert orchestrator.review_continue_prompt("s1") is None
+
+    # Mid-review: nudge names the exact position.
+    await session_manager.agent_load_pgn("s1", pgn="1. e4 c5 2. Nf3 d6", start_ply=2)
+    prompt = orchestrator.review_continue_prompt("s1")
+    assert prompt is not None
+    assert "jugada 2 de 4" in prompt
+    # The nudge names the exact next move so the model cannot re-narrate
+    # the one already on the board.
+    assert "[[next Nf3]]" in prompt
+
+    # Open sideline: the nudge asks to close it first.
+    await session_manager.agent_play_variation_move("s1", san="Nc3")
+    prompt = orchestrator.review_continue_prompt("s1")
+    assert prompt is not None
+    assert "[[endvar]]" in prompt
+    assert "Nc3" in prompt
+
+    # Back to live: quiet again.
+    await session_manager.agent_go_live("s1")
+    assert orchestrator.review_continue_prompt("s1") is None
+
+
+async def test_narrated_next_treats_already_shown_move_as_noop() -> None:
+    from voice_chess_server.core.config import Settings
+    from voice_chess_server.services.orchestrator import BotOrchestrator
+    from voice_chess_server.services.session_manager import SessionManager
+
+    settings = Settings(deepgram_api_key="x", openai_api_key="x", elevenlabs_api_key="x")
+    session_manager = SessionManager()
+    orchestrator = BotOrchestrator(settings=settings, session_manager=session_manager)
+
+    await session_manager.agent_load_pgn("s1", pgn="1. e4 c5 2. Nf3 d6", start_ply=2)
+
+    # Re-narrating the move the board is standing on is not a desync: the
+    # board stays put and the trace records the no-op instead of a rejection.
+    await orchestrator.execute_narrated_action("s1", "next c5")
+    snapshot = session_manager.get_board_state("s1")
+    assert snapshot.review_ply == 2
+    traces = session_manager._tool_calls["s1"]
+    assert "already shown" in traces[-1].summary
+    assert "Rejected" not in traces[-1].summary
+
+    # A genuinely wrong move is still refused.
+    await orchestrator.execute_narrated_action("s1", "next Qh5")
+    assert "Rejected" in session_manager._tool_calls["s1"][-1].summary
+
+    # And the real next move still advances normally afterwards.
+    await orchestrator.execute_narrated_action("s1", "next Nf3")
+    assert session_manager.get_board_state("s1").review_ply == 3

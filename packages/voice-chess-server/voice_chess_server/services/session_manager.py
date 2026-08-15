@@ -52,6 +52,8 @@ log = structlog.get_logger()
 COMMAND_ADAPTER = TypeAdapter(VoiceChessClientCommand)
 MOVE_PROMPT_PATTERN = re.compile(r"\b([a-h][1-8])\s*(?:to|-)\s*([a-h][1-8])\b", re.IGNORECASE)
 SQUARE_PATTERN = re.compile(r"[a-h][1-8]", re.IGNORECASE)
+# "variation Nf3" / "variation e4" — SAN is case-sensitive (Bb5 vs b5).
+VARIATION_PROMPT_PATTERN = re.compile(r"\bvariation\s+([A-Za-z][\w=+#-]*)", re.IGNORECASE)
 
 ManualMoveHook = Callable[[str, MoveDescriptor], Awaitable[None]]
 BoardEventHook = Callable[[str, str, dict], Awaitable[None]]
@@ -361,6 +363,27 @@ class SessionManager:
         )
         return await self._broadcast_move_applied(session_id, descriptor, board_state)
 
+    async def agent_undo_variation_move(self, session_id: str) -> dict:
+        """Take back the latest sideline move on behalf of the agent."""
+
+        state = self._sessions.setdefault(session_id, BoardSessionState(session_id=session_id))
+        move, board_state = state.undo_variation_move()
+        payload = {
+            "protocolVersion": "1.0.0",
+            "direction": "event",
+            "type": "board.move_applied",
+            "messageId": self._message_id("varback"),
+            "sessionId": session_id,
+            "timestamp": self._timestamp(),
+            "payload": {
+                "origin": "agent-tool",
+                "move": move.model_dump(by_alias=True, mode="json"),
+                "board": board_state.model_dump(by_alias=True, mode="json"),
+            },
+        }
+        await self.broadcast(session_id, payload)
+        return payload["payload"]
+
     async def agent_end_variation(self, session_id: str) -> dict:
         """Drop the current sideline on behalf of the agent."""
 
@@ -560,6 +583,14 @@ class SessionManager:
         )
         return tool_call
 
+    def _review_position_reply(self, board: dict) -> str:
+        """Describe the reviewed position for the deterministic demo reply."""
+
+        total = len(board.get("moveHistory") or [])
+        if board.get("viewMode") == "review":
+            return f"Now reviewing move {board.get('reviewPly')} of {total}."
+        return "We are back at the live position."
+
     async def run_demo_prompt(self, session_id: str, prompt: str) -> None:
         """Simulate a deterministic voicebot turn for the demo and E2E tests."""
 
@@ -600,6 +631,59 @@ class SessionManager:
                 "Board highlights cleared.",
             )
             assistant_reply = "I cleared the current highlights from the board."
+        elif "next move" in lower_prompt:
+            await self.trace_tool_call(
+                session_id, "show_next_move", "started", "Advancing the reviewed game."
+            )
+            result = await self.agent_review_step(session_id, 1)
+            await self.trace_tool_call(
+                session_id, "show_next_move", "completed", "Advanced one move."
+            )
+            assistant_reply = self._review_position_reply(result["board"])
+        elif "previous move" in lower_prompt:
+            await self.trace_tool_call(
+                session_id, "show_previous_move", "started", "Stepping the reviewed game back."
+            )
+            result = await self.agent_review_step(session_id, -1)
+            await self.trace_tool_call(
+                session_id, "show_previous_move", "completed", "Stepped one move back."
+            )
+            assistant_reply = self._review_position_reply(result["board"])
+        elif "variation back" in lower_prompt:
+            await self.trace_tool_call(
+                session_id, "undo_variation_move", "started", "Taking back a sideline move."
+            )
+            result = await self.agent_undo_variation_move(session_id)
+            await self.trace_tool_call(
+                session_id,
+                "undo_variation_move",
+                "completed",
+                f"Took back {result['move']['san']} in the sideline.",
+            )
+            assistant_reply = f"I took back {result['move']['san']} inside the sideline."
+        elif "end variation" in lower_prompt:
+            await self.trace_tool_call(
+                session_id, "end_variation", "started", "Closing the sideline."
+            )
+            await self.agent_end_variation(session_id)
+            await self.trace_tool_call(
+                session_id, "end_variation", "completed", "Back to the reviewed game."
+            )
+            assistant_reply = "I closed the sideline and returned to the game."
+        elif match := VARIATION_PROMPT_PATTERN.search(normalized_prompt):
+            san = match.group(1)
+            await self.trace_tool_call(
+                session_id, "play_variation_move", "started", "Exploring a sideline.", {"san": san}
+            )
+            result = await self.agent_play_variation_move(session_id, san=san)
+            await self.trace_tool_call(
+                session_id,
+                "play_variation_move",
+                "completed",
+                f"Sideline continues with {result['move']['san']}.",
+                {"san": san},
+            )
+            assistant_reply = f"I played {result['move']['san']} as a sideline."
         elif match := MOVE_PROMPT_PATTERN.search(lower_prompt):
             from_square, to_square = match.groups()
             arguments = {"from_square": from_square, "to_square": to_square}
