@@ -7,7 +7,7 @@ name = "voice-chess-server"
 version = "0.1.0"
 description = "Reusable backend library for a voice-enabled chess assistant."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi>=0.115.0",
     "pydantic>=2.10.0",
