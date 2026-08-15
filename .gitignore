@@ -2,6 +2,17 @@
 .idea/
 .vscode/
 
+# Agent tooling. `.agents/rules` and `.agents/snippets` are shared house
+# standards and stay tracked; `.agents/skills` is derived from skills-lock.json.
+.agents/skills/
+.claude/
+.serena/
+
+.tmp/
+.scratch/
+.worktrees/
+.journals/
+
 .python-version
 
 .venv/
@@ -21,5 +32,6 @@ test-results/
 .env
 .env.*
 !.env.example
+!.env.schema
 
 *.log
