@@ -729,10 +729,20 @@ Ambas herramientas quedaron instaladas siguiendo sus guías completas.
   `development@4`; la guía asume `@5` / `factory-governed@2`). Ojo: el
   `go install` de la guía apunta a un repo que no existe — hay que bajar el
   release de `lionelchamorro/orquesta-lite`.
-- `team.json` (local, ignorado): modelos actualizados a `claude-opus-5` /
-  `claude-sonnet-5` / `gpt-5.5`, todos probados sin interacción;
-  `rate_limit_pattern` ampliado (el de por defecto se comía "rate limit"
-  con espacio, "spend limit" y "too many requests").
+- `team.json` (local, ignorado): dos parejas de agentes, cada rol con
+  fallback de otro proveedor. IDs verificados en models.dev y probados sin
+  interacción contra los CLIs:
+  - **Buque insignia** `claude-opus-5` → `gpt-5.6-sol` ($5/$25 y $5/$30):
+    roles de juicio — ticket_planner, adversary, critic, gov_reviewer,
+    intake, pr_reviewer y el `qa` integrado (el que juzga el sistema ya
+    ensamblado).
+  - **Caballo de batalla** `claude-sonnet-5` → `gpt-5.6-terra` ($2/$10 y
+    $2/$12): ejecución — coder, batch_coder, integrator, ticket_qa
+    (por ticket, diff pequeño) y visual_verifier.
+  - `rate_limit_pattern` ampliado (el de por defecto se comía "rate limit"
+    con espacio, "spend limit" y "too many requests").
+  - Ojo: `gpt-5.6-sol-pro` / `-terra-pro` sólo existen en agregadores
+    (openrouter, kilo, venice), no en el catálogo propio de OpenAI.
 - Gates polyglot en `scripts/lint.sh` y `scripts/test.sh`. Se verificó que
   **cada una de las cuatro patas puede ponerse en rojo** (ruff, tsc, pytest,
   vitest) y vuelve a verde al revertir.
