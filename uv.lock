@@ -1810,11 +1810,17 @@ name = "voice-chess-testkit"
 version = "0.1.0"
 source = { editable = "packages/voice-chess-testkit" }
 dependencies = [
+    { name = "openai" },
+    { name = "typer" },
     { name = "voice-chess-server" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "voice-chess-server", editable = "packages/voice-chess-server" }]
+requires-dist = [
+    { name = "openai", specifier = ">=1.0" },
+    { name = "typer", specifier = ">=0.12" },
+    { name = "voice-chess-server", editable = "packages/voice-chess-server" },
+]
 
 [[package]]
 name = "watchfiles"
