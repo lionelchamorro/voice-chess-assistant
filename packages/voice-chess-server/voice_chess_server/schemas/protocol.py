@@ -6,7 +6,6 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 ProtocolVersion = Literal["1.0.0"]
 Color = Literal["white", "black"]
 BoardViewMode = Literal["live", "review"]
@@ -190,6 +189,20 @@ class MoveDescriptor(BaseModel):
     promotion: PromotionPiece | None = None
 
 
+class RecordedVariation(BaseModel):
+    """A sideline recorded in the loaded PGN (e.g. a study's annotations).
+
+    `at_ply` is the 1-based mainline ply the variation is an alternative to;
+    `line` is display text in the style of a Lichess study move list:
+    move numbers plus SAN, nested alternatives in parentheses.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    at_ply: int = Field(alias="atPly", ge=1)
+    line: str
+
+
 class BoardState(BaseModel):
     """Canonical board state."""
 
@@ -205,6 +218,9 @@ class BoardState(BaseModel):
     move_history: list[MoveDescriptor] = Field(alias="moveHistory")
     last_move: MoveDescriptor | None = Field(default=None, alias="lastMove")
     variation: list[str] = Field(default_factory=list)
+    recorded_variations: list[RecordedVariation] = Field(
+        default_factory=list, alias="recordedVariations"
+    )
     annotations: list[BoardAnnotation]
     highlights: list[BoardHighlight]
     is_check: bool = Field(alias="isCheck")

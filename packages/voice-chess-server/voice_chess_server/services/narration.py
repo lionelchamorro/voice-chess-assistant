@@ -46,6 +46,10 @@ VERB_ALIASES: dict[str, str] = {
     "reset_board": "reset",
     "play_variation_move": "var",
     "variation": "var",
+    "undo_variation_move": "varback",
+    "var_back": "varback",
+    "back_variation": "varback",
+    "varprev": "varback",
     "end_variation": "endvar",
     "set_highlight": "highlight",
     "set_highlights": "highlight",
@@ -129,6 +133,90 @@ def move_arguments(argument: str) -> dict[str, str | None]:
             "san": None,
         }
     return {"from_square": None, "to_square": None, "promotion": None, "san": argument.strip()}
+
+
+@dataclass(slots=True)
+class CueFiring:
+    """How one action cue fired relative to the speech playout.
+
+    ``chars_late`` is measured in clean-text characters of speech:
+    ``spoken_chars - anchor`` at the moment the action dispatched. A firing is
+    ``on_time`` when its anchor sits inside the word that triggered it
+    (``0 < chars_late ≤ len(word) + 1``). Larger values mean the board acted
+    after the word was already spoken; a negative value (only possible via
+    ``drain``) means the board acted before its word was ever spoken.
+    """
+
+    spec: str
+    anchor: int
+    via: str
+    word: str | None
+    chars_late: int
+    on_time: bool
+
+
+class SyncTelemetry:
+    """Per-speech-turn stats on how tightly board actions tracked the voice.
+
+    This is the observability half of the speech-board sync design: the
+    choreography fires cues, the telemetry records how far from their anchor
+    word they actually fired, and `turn_summary` collapses a turn into one
+    loggable dict so real sessions leave a drift trail without any test
+    harness attached.
+    """
+
+    def __init__(self) -> None:
+        self._firings: list[CueFiring] = []
+
+    def record_word_firing(self, cue: ActionCue, word: str, spoken_chars: int) -> CueFiring:
+        """Record a cue fired by its (or a later) spoken word."""
+
+        chars_late = spoken_chars - cue.anchor
+        firing = CueFiring(
+            spec=cue.spec,
+            anchor=cue.anchor,
+            via="word",
+            word=word,
+            chars_late=chars_late,
+            on_time=0 <= chars_late <= len(word) + 1,
+        )
+        self._firings.append(firing)
+        return firing
+
+    def record_drain_firing(self, cue: ActionCue, spoken_chars: int) -> CueFiring:
+        """Record a cue fired by the end-of-speech drain (never by its word)."""
+
+        firing = CueFiring(
+            spec=cue.spec,
+            anchor=cue.anchor,
+            via="drain",
+            word=None,
+            chars_late=spoken_chars - cue.anchor,
+            on_time=False,
+        )
+        self._firings.append(firing)
+        return firing
+
+    def turn_summary(self) -> dict[str, int] | None:
+        """Collapse the turn's firings into one summary dict and reset.
+
+        Returns None when the turn fired no cues (nothing worth logging).
+        """
+
+        if not self._firings:
+            return None
+        summary = {
+            "cues": len(self._firings),
+            "on_word": sum(1 for firing in self._firings if firing.via == "word"),
+            "drained": sum(1 for firing in self._firings if firing.via == "drain"),
+            "on_time": sum(1 for firing in self._firings if firing.on_time),
+            "max_chars_late": max(firing.chars_late for firing in self._firings),
+        }
+        self._firings.clear()
+        return summary
+
+    def reset(self) -> None:
+        self._firings.clear()
 
 
 class StreamMarkerParser:
@@ -225,6 +313,12 @@ class ChoreographyState:
     @property
     def pending_count(self) -> int:
         return len(self._pending)
+
+    @property
+    def spoken_chars(self) -> int:
+        """Clean-text characters played out so far in the current completion."""
+
+        return self._spoken_chars
 
     @property
     def generation_sequence(self) -> int:

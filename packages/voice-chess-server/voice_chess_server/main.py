@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Callable
 from contextlib import asynccontextmanager
-from typing import Callable
 
+import structlog
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-import structlog
 
 from voice_chess_server.api.router import board, health, signaling
 from voice_chess_server.core.config import Settings, get_settings

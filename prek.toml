@@ -63,3 +63,70 @@ files = "(^packages/voice-chess-server/|^examples/server/)"
 types_or = ["python", "pyi"]
 require_serial = true
 priority = 1
+
+# MARK: betterleaks
+# Secret scanner (gitleaks fork). language = "golang" so prek builds it from the
+# pinned tag in an isolated toolchain. Scans staged changes on commit; --redact
+# keeps any matched secret out of the output.
+[[repos]]
+repo = "https://github.com/betterleaks/betterleaks"
+rev = "v1.5.0"
+hooks = [{ id = "betterleaks", priority = 0 }]
+
+# MARK: hadolint-docker
+# CES-114: lint Dockerfile source (unpinned base images, missing --no-install-recommends, ADD
+# vs COPY misuse, running as root, etc). File-pattern-scoped, so it is inert unless a Dockerfile
+# is present — safe to ship unconditionally, same posture as repo-shape's placeholder scoping.
+[[repos]]
+repo = "https://github.com/hadolint/hadolint"
+rev = "v2.15.1"
+hooks = [{ id = "hadolint-docker", files = "^Dockerfile", priority = 2 }]
+
+[[repos]]
+repo = "local"
+
+# MARK: agents-conventional-commits
+# CES-75: the commit subject must follow Conventional Commits (type(scope): description).
+# Runs at the commit-msg stage on the message file; merge/revert/fixup subjects are exempt.
+[[repos.hooks]]
+id = "agents-conventional-commits"
+name = "agents-conventional-commits (commit-msg)"
+entry = "python3 -c \"import re,sys; msg=open(sys.argv[1],encoding='utf-8').readline().strip(); ok=bool(re.match(r'^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\\([a-z0-9._-]+\\))?!?: .+', msg)) or msg.startswith(('Merge ','Revert ','fixup! ')); sys.exit(0 if ok else not print(f'Error: CES-75 (agents-conventional-commits): commit subject must follow Conventional Commits (type(scope): description). Got: {msg!r}'))\""
+language = "system"
+stages = ["commit-msg"]
+
+# MARK: no-ai-coauthorship
+# CES-91: commit metadata stays human-accountable — no AI co-authorship/attribution trailers
+# (`Co-authored-by: Claude <...>`, `Generated with Claude Code`, etc). Local feedback only; a
+# local hook can be bypassed with `--no-verify`, so CI (commit-policy.yml) is the source of truth.
+[[repos.hooks]]
+id = "no-ai-coauthorship"
+name = "no-ai-coauthorship (commit-msg)"
+entry = "python3 -c \"import re,sys; msg=open(sys.argv[1],encoding='utf-8').read(); tools='claude|anthropic|copilot|github copilot|chatgpt|openai|codex|cursor|windsurf|aider|gemini|devin|opencode'; pat=re.compile(r'(?im)^\\s*(co-authored-by:.*(' + tools + r')|generated[\\s-]+(with|by):?.*(' + tools + r')|ai-generated-by:?.*(' + tools + r')|assisted-by:?.*(' + tools + r'))'); m=pat.search(msg); sys.exit(0 if not m else not print(f'Error: CES-91 (no-ai-coauthorship): commit message must not carry AI co-authorship/attribution trailers. Found: {m.group(0)!r}'))\""
+language = "system"
+stages = ["commit-msg"]
+
+# MARK: pyrefly
+# Config lives in pyproject.toml, but the hook stays off until the 10 Literal-narrowing
+# errors it reports today are fixed — a gate that is red at HEAD blocks every commit and
+# teaches everyone to pass --no-verify. Re-enable by uncommenting once they are resolved.
+# [[repos.hooks]]
+# id = "pyrefly"
+# name = "pyrefly"
+# entry = "uvx pyrefly check --config pyproject.toml"
+# language = "system"
+# types = ["python"]
+# pass_filenames = false
+# priority = 2
+
+# MARK: no-utils
+# CES-63: catch-all module names (utils/helpers/aux/misc/common) hide grab-bags of unrelated
+# code. The hook only ever runs on files whose basename matches, so it always fails when invoked.
+[[repos.hooks]]
+id = "no-utils"
+name = "no-utils (no catch-all modules)"
+entry = "python3 -c \"import sys; [print(f'Error: CES-63 (no-utils): {f} is a catch-all module — name modules for what they hold, not utils/helpers/aux/misc/common.') for f in sys.argv[1:]]; sys.exit(1 if sys.argv[1:] else 0)\""
+language = "system"
+files = "(^|/)(utils|helpers|aux|misc|common)\\.py$"
+exclude = "(^|/)tests/"
+priority = 2

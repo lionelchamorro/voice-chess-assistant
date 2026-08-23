@@ -185,3 +185,64 @@ def test_review_last_move_tracks_the_reviewed_ply() -> None:
 
     start = state.navigate("review", 0)
     assert start.last_move is None
+
+
+def test_undo_variation_move_steps_back_without_closing_the_sideline() -> None:
+    state = BoardSessionState(session_id="test-session")
+    state.load_pgn("1. e4 c5 2. Nf3 d6", start_ply=2)
+    state.play_variation_move(san="Nc3")
+    state.play_variation_move(san="Nc6")
+
+    undone, board_state = state.undo_variation_move()
+
+    assert undone.san == "Nc6"
+    assert board_state.variation == ["Nc3"]
+    assert board_state.view_mode == "review"
+    assert board_state.review_ply == 2
+
+    # Stepping back to the reviewed position itself is also allowed.
+    undone, board_state = state.undo_variation_move()
+    assert undone.san == "Nc3"
+    assert board_state.variation == []
+
+
+def test_undo_variation_move_without_sideline_is_rejected() -> None:
+    state = BoardSessionState(session_id="test-session")
+    state.load_pgn("1. e4 c5", start_ply=1)
+
+    try:
+        state.undo_variation_move()
+        raise AssertionError("expected BoardCommandError")
+    except BoardCommandError as exc:
+        assert exc.code == "no_variation_moves"
+
+
+def test_load_pgn_extracts_recorded_variations_in_study_style() -> None:
+    state = BoardSessionState(session_id="test-session")
+    pgn = "1. d4 Nf6 2. c4 (2. Nf3 b6) 2... e6 (2... g6 3. Nc3 (3. g3) 3... d5) 3. Nf3"
+
+    board_state = state.load_pgn(pgn, start_ply=0)
+
+    assert [(v.at_ply, v.line) for v in board_state.recorded_variations] == [
+        (3, "2.Nf3 b6"),
+        (4, "2...g6 3.Nc3 (3.g3) 3...d5"),
+    ]
+
+
+def test_recorded_variations_cleared_on_reset_and_load_fen() -> None:
+    state = BoardSessionState(session_id="test-session")
+    state.load_pgn("1. d4 Nf6 (1... d5)", start_ply=0)
+    assert state.snapshot().recorded_variations
+
+    state.reset()
+    assert state.snapshot().recorded_variations == []
+
+    state.load_pgn("1. d4 Nf6 (1... d5)", start_ply=0)
+    state.load_fen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")
+    assert state.snapshot().recorded_variations == []
+
+
+def test_load_pgn_without_variations_reports_none() -> None:
+    state = BoardSessionState(session_id="test-session")
+    board_state = state.load_pgn("1. e4 c5 2. Nf3 d6", start_ply=0)
+    assert board_state.recorded_variations == []

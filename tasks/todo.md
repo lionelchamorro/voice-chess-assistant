@@ -562,3 +562,203 @@ de palabra entre voz y tablero via marcas inline.
 - Demo rediseñada: `examples/web` ahora prioriza conversacion, transcript, tool activity y deja el audio remoto como infraestructura sin controles visibles.
 - Flujo mock para demo/E2E: se agrego `conversation.request_demo` para generar turnos deterministas con transcript, tool calls y cambios reales del tablero sin depender de proveedores externos.
 - Verificacion actualizada: `pytest`, `pnpm -r typecheck`, `vitest`, build del example web y `playwright` pasan con la implementacion nueva.
+
+## Demo 2 — Study Room (2026-07-18)
+
+Pedido: demo 2 copiando la demo actual, con carga de un estudio PGN (multi-
+capítulo, ej. estudios de Lichess), narración de un capítulo completo con
+pausas lógicas, y capacidad de retroceder dentro de cada variante abierta.
+Autotest con Playwright y dejarla corriendo en el puerto 9002.
+
+### Plan
+
+- [x] Backend: `undo_variation_move` en `BoardSessionState` (+ error tipado
+      `no_variation_moves`), `agent_undo_variation_move` en SessionManager,
+      verbo narrado `varback` (aliases `undo_variation_move`, `var_back`,
+      `back_variation`) y despacho en `execute_narrated_action`.
+- [x] Prompts: marca `[[varback]]` en el system prompt; contexto de
+      `load_pgn` extendido para estudios anotados (usar comentarios `{...}`
+      y variantes `(...)` del PGN, abrir con `[[var]]`, retroceder con
+      `[[varback]]`, cerrar con `[[endvar]]`, pausas lógicas entre
+      secciones).
+- [x] Mock determinista (`run_demo_prompt`): comandos `next move`,
+      `previous move`, `end variation`, `variation back`, `variation <san>`
+      para poder autotestear el flujo de repaso/variantes sin credenciales.
+- [x] Frontend: `examples/web2` (`@voice-chess/example-web2`) — copia de la
+      demo con panel "Study": subir `.pgn`, listar capítulos por
+      `[ChapterName]`, elegir capítulo → `loadPgn(capitulo, 0)`. Vite en
+      9002, backend por defecto en 9003.
+- [x] E2E: fixture del estudio Gulko en `tests/e2e/fixtures/`, dos
+      webServers nuevos (backend 9003 con CORS para 9002, vite web2 en
+      9002), spec `demo2-study.spec.ts`: upload → 14 capítulos → elegir
+      capítulo → repaso ply a ply → variante → varback → end variation.
+- [x] Tests unitarios backend (board_state, narración, session manager) y
+      typecheck frontend.
+- [x] Verificación completa (`pytest`, `pnpm -r typecheck`, `playwright`)
+      y dejar demo 2 corriendo: backend uvicorn 9003 + vite 9002.
+
+### Review
+
+- Backend: `undo_variation_move` (board_state + session manager + tool LLM +
+  verbo narrado `varback` con aliases) permite retroceder dentro de una
+  variante sin cerrarla; `end_variation` sigue cerrándola entera.
+- Prompts: `[[varback]]` documentada en el system prompt; el contexto de
+  `load_pgn` ahora instruye pausas lógicas (fin de apertura, antes/después
+  de cada variante, cada 8-10 jugadas) y explica cómo usar los comentarios
+  `{...}` y variantes `(...)` del PGN del estudio.
+- Mock determinista: `run_demo_prompt` entiende `next move`, `previous
+  move`, `variation <san>`, `variation back`, `end variation` — el e2e
+  cubre el flujo completo sin credenciales.
+- `examples/web2` (`@voice-chess/example-web2`): copia de la demo con panel
+  Study (upload de PGN multi-capítulo, lista de capítulos por
+  `[ChapterName]`, capítulo → `loadPgn(capítulo, 0)`), Vite en 9002 y
+  backend en 9003.
+- E2E: `tests/e2e/specs/demo2-study.spec.ts` + fixture
+  `tests/e2e/fixtures/gulko-study.pgn` (estudio real de 14 capítulos);
+  Playwright levanta 4 servidores (5173/7860 y 9002/9003, estos últimos con
+  `reuseExistingServer` local).
+- Verificado: pytest 84 passed; `pnpm -r typecheck` OK; build web2 OK;
+  Playwright 2/2 passed (dos corridas, la segunda reutilizando la demo 2
+  viva).
+- Demo 2 corriendo: backend `uvicorn` 127.0.0.1:9003 (voice runtime
+  disponible) + Vite 127.0.0.1:9002.
+
+### Telemetría de sincronía voz-tablero (2026-07-18, opción 3)
+
+- `SyncTelemetry` + `CueFiring` en `services/narration.py`: cada cue narrado
+  registra cuán lejos de su palabra ancla disparó (`chars_late`, en
+  caracteres de narración limpia), si disparó sobre la palabra (`via=word`)
+  o por drenaje al terminar el audio (`via=drain`), y si quedó dentro de la
+  ventana de su palabra (`on_time`).
+- El scheduler del orchestrator loguea `narration_cue_fired` por acción y
+  `narration_sync_summary` por turno de habla (cues, on_word, drained,
+  on_time, max_chars_late; `interrupted=True` si el alumno cortó).
+- `chars_late` negativo solo aparece en drenajes: el tablero actuó sin que
+  su palabra llegara a sonar. Valores grandes positivos = tablero tarde.
+- Tests: clasificación on-time/late/drained + reset del resumen +
+  `ChoreographyState.spoken_chars` (86 tests pytest en verde; e2e 2/2).
+- Backend de la demo 2 reiniciado con la telemetría activa.
+
+## Demo 2 — feedback ronda 1 (2026-07-19)
+
+Pedido: (1) score sheet con variantes estilo estudio de Lichess, (2) narración
+continua — pausas solo al cerrar variantes, sin quedarse esperando que le
+pidan la siguiente jugada, (3) demora al hacer join voice (medido: pipeline
+listo en 0.05s, primer audio a los 4.8s — es el primer turno LLM+TTS mudo),
+(4) el agente debe explicar ideas como tutor, no solo cantar jugadas.
+
+- [x] Protocolo: `RecordedVariation {atPly, line}` + `recordedVariations` en
+      BoardState (pydantic + TS + JSON schema).
+- [x] board_state: extraer RAVs del PGN cargado (texto con números de jugada
+      y paréntesis anidados, estilo Lichess) + tests.
+- [x] web2 ScoreSheet: bloques de variantes indentados tras la fila del ply
+      correspondiente + estilos + e2e.
+- [x] Auto-continuación del repaso: tras BotStopped, si sigue en review y el
+      alumno no habló, empujar contexto con run_llm=True (delay ~1.2s, tope
+      de 2 empujones sin progreso de ply, settings para apagarlo).
+- [x] Prompts tutor: narrar de corrido, pausa breve SOLO al cerrar variante/
+      sección, explicar ideas/planes/amenazas en momentos clave, usar los
+      comentarios del estudio.
+- [x] Join voice: saludo inmediato por TTSSpeakFrame al arrancar el pipeline
+      (setting con texto configurable) para cubrir los ~4.8s de silencio.
+- [x] Validación: pytest, typecheck, e2e extendido, medición voice_first_audio
+      antes/después con Playwright + fake media.
+
+### Review ronda 1
+
+- Variantes del estudio: `recordedVariations` viaja en BoardState (pydantic +
+  TS + JSON schema); extracción de RAVs en orden PGN con paréntesis anidados
+  (`_variation_line_text`); ScoreSheet de web2 las intercala como bloques
+  indentados estilo Lichess (verificado contra el capítulo Kozul: `4.e3`,
+  `7...Bg4 8.Qa4+ (8.Qb3) 8...Nbd7 9.Nd2`, etc.).
+- Narración continua: nudge de auto-continuación tras BotStopped (delay 1.2s,
+  guard por seq de actividad — voz del alumno / voz del bot / completion en
+  vuelo — y tope de 2 stalls sin avance de ply). Prompts reescritos: sin
+  "pausa cada 8-10 e invita preguntas"; pausas solo al cerrar variante o
+  sección.
+- Join voice: saludo inmediato `connect_greeting_*` vía TTSSpeakFrame antes
+  del primer turno LLM. Medido: primer audio 0.85-1.65s desde el transporte
+  (antes 4.84s de silencio).
+- Tutor: system prompt + inyección de load_pgn piden explicar planes y
+  amenazas, detenerse en momentos clave, y usar comentarios/variantes del
+  autor del estudio.
+- Validación: pytest 90 passed; typecheck todo el monorepo; e2e 2/2 (incluye
+  asserts de variantes en planilla); sesión de voz real con getUserMedia
+  mockeado (mic silencioso): voz conectada, saludo a los 785ms de conectar,
+  narración autónoma de ply 0→40 en 3 min con UN solo nudge, 1 desync
+  auto-corregido. Nota: en el headless shell de Playwright getUserMedia
+  cuelga — mockearlo con AudioContext.createMediaStreamDestination().
+
+### Fix re-narración (2026-07-19)
+
+- Reporte del usuario: `narrate:next` rechazó 'exd5' (ya mostrada, ply 10)
+  cuando la siguiente era cxd5. Causa: el modelo re-narra la jugada sobre la
+  que está parado, sobre todo tras un nudge que solo decía "vas por la
+  jugada N".
+- Arreglos: (1) `_narrated_next` trata la re-narración de la última jugada
+  mostrada como no-op (tablero quieto + susurro con la siguiente jugada) en
+  vez de rechazo; (2) `review_continue_prompt` incluye el SAN exacto de la
+  siguiente jugada. Tests de ambos (91 pytest en verde).
+- Validación con voz real: 150s de narración autónoma ply 0→33 con CERO
+  rechazos, cero re-narraciones, cero resyncs y cero nudges.
+
+## Setup: orq-lite + scaffolding (2026-08-15)
+
+Ambas herramientas quedaron instaladas siguiendo sus guías completas.
+
+### scaffolding (botica)
+
+- `scaffolding install` para los targets **claude-code** y **codex**.
+  `scaffolding check` y `scaffolding doctor`: todo en verde.
+- `AGENTS.md` con los workspace defaults; `CLAUDE.md` es symlink a él y
+  `.claude/skills` pasó a ser symlink a `.agents/skills` (antes copia doble).
+- Merges hechos a mano (el CLI no toca ficheros existentes):
+  - `prek.toml`: se añadieron betterleaks, conventional-commits,
+    no-ai-coauthorship, hadolint y no-utils. Se preservó el scoping propio
+    de ruff/validate-pyproject. Los hooks locales llaman `python3` porque
+    macOS no trae `python` pelado.
+  - `pyproject.toml`: sólo las secciones que faltaban.
+- Secretos con varlock: `.env.schema` versionado, `.env` ignorado.
+- CI: se añadió el set de seguridad (zizmor, osv-scanner, dependency-review)
+  + commit-policy + conventional-commits + dependabot (actions, uv y pnpm).
+  Los tres workflows que ya existían no se tocaron.
+
+### orq-lite
+
+- Binario actualizado a **v0.4.2** (el v0.4.0 instalado sólo traía el pack
+  `development@4`; la guía asume `@5` / `factory-governed@2`). Ojo: el
+  `go install` de la guía apunta a un repo que no existe — hay que bajar el
+  release de `lionelchamorro/orquesta-lite`.
+- `team.json` (local, ignorado): dos parejas de agentes, cada rol con
+  fallback de otro proveedor. IDs verificados en models.dev y probados sin
+  interacción contra los CLIs:
+  - **Buque insignia** `claude-opus-5` → `gpt-5.6-sol` ($5/$25 y $5/$30):
+    roles de juicio — ticket_planner, adversary, critic, gov_reviewer,
+    intake, pr_reviewer y el `qa` integrado (el que juzga el sistema ya
+    ensamblado).
+  - **Caballo de batalla** `claude-sonnet-5` → `gpt-5.6-terra` ($2/$10 y
+    $2/$12): ejecución — coder, batch_coder, integrator, ticket_qa
+    (por ticket, diff pequeño) y visual_verifier.
+  - `rate_limit_pattern` ampliado (el de por defecto se comía "rate limit"
+    con espacio, "spend limit" y "too many requests").
+  - Ojo: `gpt-5.6-sol-pro` / `-terra-pro` sólo existen en agregadores
+    (openrouter, kilo, venice), no en el catálogo propio de OpenAI.
+- Gates polyglot en `scripts/lint.sh` y `scripts/test.sh`. Se verificó que
+  **cada una de las cuatro patas puede ponerse en rojo** (ruff, tsc, pytest,
+  vitest) y vuelve a verde al revertir.
+- `CONVENTIONS.md` es lo que leen los roles de review.
+- `orq-lite doctor`: sin fallos. Proxy de compresión y filtro rtk activos.
+
+### Hallazgos reales del setup
+
+- `requires-python = ">=3.12"` sin techo: un clon limpio resolvía CPython
+  3.14 y onnxruntime no instalaba. Arreglado con `<3.14`.
+- El suite e2e se caía en frío por presupuestos de tiempo pensados para una
+  máquina caliente. Subidos, más un retry local.
+
+### Pendiente (deuda conocida, no bloqueante)
+
+Hooks de la casa configurados pero desactivados porque hoy están en rojo:
+pyrefly (10 errores de Literal), ast-grep (65), complexipy (2 funciones),
+file-size-guard (orchestrator.py ~1900 líneas), jscpd (11.1%) y deptry
+(revienta en la raíz del workspace). Listados en `CONVENTIONS.md`.

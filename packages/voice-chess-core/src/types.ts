@@ -70,6 +70,13 @@ export interface ToolCallTrace {
   createdAt: string;
 }
 
+export interface RecordedVariation {
+  /** 1-based mainline ply this sideline is an alternative to. */
+  atPly: number;
+  /** Study-style display text: move numbers + SAN, nested lines in parentheses. */
+  line: string;
+}
+
 export interface BoardState {
   fen: string;
   pgn?: string | null;
@@ -82,6 +89,8 @@ export interface BoardState {
   lastMove?: MoveDescriptor | null;
   /** SAN moves of the hypothetical sideline currently shown on top of the reviewed position. */
   variation?: string[];
+  /** Sidelines recorded in the loaded PGN itself (e.g. a study's annotations). */
+  recordedVariations?: RecordedVariation[];
   annotations: BoardAnnotation[];
   highlights: BoardHighlight[];
   isCheck: boolean;
