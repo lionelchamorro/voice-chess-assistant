@@ -67,6 +67,7 @@ disable-project-excludes-heuristics = true
 asyncio_mode = "auto"
 testpaths = [
     "packages/voice-chess-server/tests",
+    "packages/voice-chess-testkit/tests",
 ]
 markers = [
     "unit: fast isolated tests, no external deps",
